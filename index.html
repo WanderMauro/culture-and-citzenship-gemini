@@ -1,0 +1,3524 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inclusão e Liberdade contra a Discriminação na UNIFEBE · Guia Digital Educativo</title>
+  <meta name="description" content="Guia digital educativo sobre direitos humanos, equidade, acessibilidade e convivência respeitosa para a comunidade acadêmica da UNIFEBE.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --bg: #000000;
+      --peach: #ffb48a;
+      --peach-light: #ffd9b8;
+      --blue: #6f86ff;
+      --mint: #7ee0c3;
+      --pink: #ff8fa8;
+      --text: #ffffff;
+      --text-sec: rgba(255, 255, 255, 0.8);
+      --text-dim: rgba(255, 255, 255, 0.56);
+      --border: rgba(255, 255, 255, 0.14);
+      --card-bg: linear-gradient(155deg, rgba(26, 26, 38, 0.92), rgba(10, 10, 16, 0.94));
+      --card-hot: linear-gradient(155deg, rgba(68, 28, 22, 0.92), rgba(28, 12, 12, 0.94));
+      --radius: 24px;
+      --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --mx: 50%;
+      --my: 50%;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      scroll-behavior: auto;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    @media (pointer: fine) {
+      body.has-custom-cursor,
+      body.has-custom-cursor a,
+      body.has-custom-cursor button,
+      body.has-custom-cursor label,
+      body.has-custom-cursor input {
+        cursor: none;
+      }
+    }
+
+    /* Accessible skip link */
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 9999;
+      background: var(--peach);
+      color: #09090d;
+      font-weight: 700;
+      padding: 12px 20px;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: transform 0.2s ease;
+    }
+    .skip-link:focus {
+      top: 16px;
+      outline: 3px solid #ffffff;
+      outline-offset: 3px;
+    }
+
+    /* Visible focus states */
+    :focus-visible {
+      outline: 2px solid var(--peach);
+      outline-offset: 4px;
+    }
+
+    /* ==========================================================================
+       FIXED BACKGROUND & OVERLAY LAYERS
+       ========================================================================== */
+    #gl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.55) 68%, rgba(0, 0, 0, 0.88) 100%);
+    }
+
+    /* Static SVG fractal-noise grain overlay at 6% opacity (never animated) */
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.06;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+    }
+
+    /* Top progress bar */
+    .progress-bar-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      z-index: 50;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .progress-bar {
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, var(--blue), var(--peach));
+      box-shadow: 0 0 14px rgba(255, 180, 138, 0.8), 0 0 6px rgba(111, 134, 255, 0.7);
+      will-change: transform;
+    }
+
+    /* 2D Stick-Figure Character Band (fixed bottom, 300px high, above content) */
+    #char-canvas {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 100vw;
+      height: 300px;
+      z-index: 30;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* Speech bubble above character */
+    .speech-bubble {
+      position: fixed;
+      left: 0;
+      bottom: 165px;
+      z-index: 31;
+      pointer-events: none;
+      background: #ffffff;
+      color: #0b0b12;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.3;
+      padding: 10px 16px;
+      border-radius: 16px;
+      max-width: min(260px, 78vw);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.4);
+      opacity: 0;
+      transform: translate3d(-50%, 10px, 0) scale(0.82);
+      transition: opacity 0.28s ease, transform 0.34s cubic-bezier(0.22, 1.32, 0.36, 1);
+      will-change: transform, opacity;
+    }
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -7px;
+      width: 14px;
+      height: 14px;
+      background: #ffffff;
+      transform: translateX(-50%) rotate(45deg);
+      border-radius: 2px;
+    }
+    .speech-bubble.visible {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+
+    /* Custom Desktop Cursor */
+    .cursor-ring, .cursor-dot {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      border-radius: 50%;
+      will-change: transform;
+    }
+    @media (pointer: fine) {
+      .cursor-ring {
+        display: block;
+        width: 38px;
+        height: 38px;
+        margin-left: -19px;
+        margin-top: -19px;
+        border: 1.5px solid #ffffff;
+        mix-blend-mode: difference;
+        transition: width 0.22s ease, height 0.22s ease, margin 0.22s ease, opacity 0.2s ease;
+      }
+      .cursor-ring.active {
+        width: 70px;
+        height: 70px;
+        margin-left: -35px;
+        margin-top: -35px;
+      }
+      .cursor-dot {
+        display: block;
+        width: 6px;
+        height: 6px;
+        margin-left: -3px;
+        margin-top: -3px;
+        background: var(--peach);
+        box-shadow: 0 0 10px var(--peach);
+      }
+    }
+
+    /* ==========================================================================
+       NAVIGATION: RIGHT CHAPTER DOTS & BOTTOM CONTROL DOCK
+       ========================================================================== */
+    .chapter-nav {
+      position: fixed;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    .chapter-dot-btn {
+      position: relative;
+      background: transparent;
+      border: none;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .chapter-dot-label {
+      opacity: 0;
+      transform: translateX(8px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      background: rgba(12, 12, 20, 0.9);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+      color: var(--text-sec);
+    }
+    .chapter-dot-pip {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.28);
+      transition: transform 0.24s ease, background-color 0.24s ease, box-shadow 0.24s ease;
+    }
+    .chapter-dot-btn:hover .chapter-dot-label,
+    .chapter-dot-btn:focus-visible .chapter-dot-label,
+    .chapter-dot-btn.active .chapter-dot-label {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .chapter-dot-btn.active .chapter-dot-pip {
+      background: var(--peach);
+      transform: scale(1.45);
+      box-shadow: 0 0 12px var(--peach);
+    }
+    .chapter-dot-btn:hover .chapter-dot-pip {
+      background: var(--peach-light);
+      transform: scale(1.3);
+    }
+
+    @media (max-width: 768px) {
+      .chapter-nav {
+        display: none;
+      }
+    }
+
+    /* Bottom-centre dock (ONLY element using backdrop-filter) */
+    .control-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 999px;
+      background: rgba(14, 14, 22, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      max-width: calc(100vw - 24px);
+    }
+
+    .dock-btn {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .dock-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      transform: translateY(-1px);
+    }
+    .dock-btn:active {
+      transform: scale(0.97);
+    }
+
+    .dock-btn-primary {
+      background: linear-gradient(135deg, var(--peach), #ff9666);
+      color: #0b0b12;
+      border-color: rgba(255, 217, 184, 0.65);
+      box-shadow: 0 0 22px rgba(255, 180, 138, 0.45);
+    }
+    .dock-btn-primary:hover {
+      background: linear-gradient(135deg, var(--peach-light), var(--peach));
+      box-shadow: 0 0 28px rgba(255, 180, 138, 0.72);
+    }
+    .dock-btn-primary[aria-pressed="true"] {
+      background: linear-gradient(135deg, var(--mint), #58c9a8);
+      border-color: rgba(126, 224, 195, 0.7);
+      box-shadow: 0 0 24px rgba(126, 224, 195, 0.5);
+    }
+
+    .dock-btn-icon {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      font-size: 1rem;
+    }
+
+    @media (max-width: 480px) {
+      .dock-btn {
+        font-size: 0.78rem;
+        padding: 9px 12px;
+      }
+      .dock-btn-icon {
+        width: 36px;
+        height: 36px;
+      }
+    }
+
+    /* ==========================================================================
+       TYPOGRAPHY & SHARED LAYOUT COMPONENTS
+       ========================================================================== */
+    main {
+      position: relative;
+      z-index: 10;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 clamp(20px, 4vw, 56px);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--peach-light);
+      margin-bottom: 20px;
+    }
+    .eyebrow::before {
+      content: "";
+      display: inline-block;
+      width: 34px;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--peach), transparent);
+      flex-shrink: 0;
+    }
+
+    .h-xl {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.02;
+      font-size: clamp(44px, 8.4vw, 120px);
+    }
+
+    .h-lg {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      font-size: clamp(32px, 5.4vw, 72px);
+    }
+
+    .h-xl em, .h-lg em, .quote-text em, .emphasis-em {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 500;
+      color: var(--peach-light);
+      letter-spacing: -0.01em;
+    }
+
+    .lead {
+      font-size: clamp(1.05rem, 1.6vw, 1.32rem);
+      color: var(--text-sec);
+      max-width: 64ch;
+    }
+
+    .source-note {
+      margin-top: 22px;
+      font-size: 0.84rem;
+      color: var(--text-dim);
+      letter-spacing: 0.02em;
+    }
+
+    /* Cards */
+    .card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(22px, 3vw, 34px);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68);
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 180, 138, 0.14), transparent 62%);
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+    .card:hover::before {
+      opacity: 1;
+    }
+    .card:hover {
+      border-color: rgba(255, 217, 184, 0.32);
+    }
+
+    .card.hot {
+      background: var(--card-hot);
+      border-color: rgba(255, 180, 138, 0.38);
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.72), 0 0 40px rgba(255, 143, 102, 0.12);
+    }
+    .card.hot::before {
+      background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 180, 138, 0.24), transparent 64%);
+    }
+
+    /* Scene base */
+    .scene {
+      position: relative;
+      width: 100%;
+      --p: 0;
+    }
+    .scene-sticky {
+      position: sticky;
+      top: 0;
+      min-height: 100vh;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 64px 0 110px;
+    }
+    .scene-flow {
+      padding: clamp(90px, 12vh, 140px) 0 clamp(110px, 14vh, 160px);
+    }
+
+    /* Reveal on enter for flow scenes */
+    .reveal {
+      opacity: 0;
+      transform: translate3d(0, 32px, 0);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.in {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* ==========================================================================
+       SCENE 1: COVER (190vh)
+       ========================================================================== */
+    #s-cover {
+      height: 190vh;
+    }
+    .cover-stage {
+      text-align: center;
+      max-width: 1080px;
+      margin: 0 auto;
+      perspective: 1100px;
+      will-change: transform, opacity;
+      transform: translate3d(0, calc(var(--p) * -120px), 0) scale(calc(1 + var(--p) * 0.22));
+      opacity: calc(1 - var(--p) * 1.45);
+    }
+    .cover-title-wrap {
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out;
+      margin-bottom: 26px;
+    }
+    .cover-title .word {
+      display: inline-block;
+      white-space: nowrap;
+      margin-right: 0.24em;
+    }
+    .cover-title .char {
+      display: inline-block;
+      transform-origin: 50% 80%;
+      opacity: 0;
+      transform: rotateX(-90deg) translateY(18px);
+      animation: charFlipIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transition: transform 0.22s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+    .cover-title .char:hover {
+      transform: translateY(-10px) scale(1.06);
+      color: var(--peach);
+    }
+    @keyframes charFlipIn {
+      to {
+        opacity: 1;
+        transform: rotateX(0deg) translateY(0);
+      }
+    }
+    .cover-sub {
+      font-size: clamp(1.1rem, 2vw, 1.45rem);
+      color: var(--text-sec);
+      max-width: 52ch;
+      margin: 0 auto 18px;
+    }
+    .cover-scope {
+      font-size: clamp(0.84rem, 1.15vw, 0.94rem);
+      color: var(--text-dim);
+      max-width: 68ch;
+      margin: 0 auto 34px;
+      background: rgba(16, 16, 24, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 12px 18px;
+      border-radius: 16px;
+    }
+    .scroll-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--peach-light);
+      opacity: 0.9;
+    }
+    .scroll-cue-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--peach);
+      animation: pulseCue 1.8s ease-in-out infinite;
+    }
+    @keyframes pulseCue {
+      0%, 100% { transform: scale(1); opacity: 0.55; }
+      50% { transform: scale(1.65); opacity: 1; }
+    }
+
+    /* ==========================================================================
+       SCENE 2: MARQUEE (170vh)
+       ========================================================================== */
+    #s-marquee {
+      height: 170vh;
+    }
+    .marquee-wrap {
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(18px, 3vw, 34px);
+    }
+    .marquee-row {
+      display: flex;
+      white-space: nowrap;
+      will-change: transform;
+      line-height: 1;
+    }
+    .marquee-row-1 {
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: clamp(46px, 9vw, 130px);
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      transform: translate3d(calc(-12% + var(--p) * -32%), 0, 0) skewX(var(--skew, 0deg));
+    }
+    .marquee-row-2 {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(50px, 9.6vw, 140px);
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(255, 217, 184, 0.82);
+      transform: translate3d(calc(-42% + var(--p) * 32%), 0, 0) skewX(calc(var(--skew, 0deg) * -1));
+    }
+    .marquee-row span {
+      padding-right: 0.35em;
+    }
+
+    /* ==========================================================================
+       SCENE 3: HUMAN RIGHTS (260vh)
+       ========================================================================== */
+    #s-rights {
+      height: 260vh;
+    }
+    .rights-box {
+      max-width: 780px;
+      margin-right: auto;
+      background: rgba(8, 8, 14, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius);
+      padding: clamp(26px, 4vw, 48px);
+    }
+    .lit-sentence {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: clamp(24px, 3.6vw, 48px);
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+    }
+    .lit-word {
+      display: inline-block;
+      margin-right: 0.24em;
+      opacity: 0.18;
+      color: #ffffff;
+      transition: opacity 0.25s ease, color 0.25s ease;
+    }
+    .lit-word.on {
+      opacity: 1;
+    }
+    .lit-word.accent.on {
+      color: var(--peach-light);
+    }
+
+    /* ==========================================================================
+       SCENE 4: QUOTE (220vh)
+       ========================================================================== */
+    #s-quote {
+      height: 220vh;
+    }
+    .quote-stage {
+      text-align: center;
+      max-width: 960px;
+      margin: 0 auto;
+      position: relative;
+      padding: 20px;
+    }
+    .quote-mark {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(110px, 16vw, 220px);
+      line-height: 0.6;
+      color: var(--peach);
+      opacity: 0.38;
+      display: inline-block;
+      margin-bottom: 12px;
+      will-change: transform;
+      transform: rotate(calc(-18deg + var(--p) * 36deg));
+    }
+    .quote-text {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: clamp(28px, 4.8vw, 66px);
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      will-change: transform;
+      transform: scale(calc(0.72 + var(--p) * 0.38));
+      background-image: linear-gradient(90deg, #ffffff 0%, var(--peach-light) 45%, rgba(255, 255, 255, 0.22) 55%, rgba(255, 255, 255, 0.22) 100%);
+      background-size: 220% 100%;
+      background-position: calc(100% - var(--p) * 100%) 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* ==========================================================================
+       SCENE 5: UNIFEBE MISSION (normal flow)
+       ========================================================================== */
+    .mission-layout {
+      max-width: 900px;
+    }
+    .mission-quote {
+      margin: 24px 0 18px;
+      padding: 24px 28px;
+      border-left: 3px solid var(--mint);
+      background: rgba(16, 22, 24, 0.8);
+      border-radius: 0 20px 20px 0;
+      font-size: clamp(1.15rem, 2vw, 1.55rem);
+      font-weight: 500;
+      line-height: 1.45;
+      color: #ffffff;
+    }
+    .values-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 32px;
+    }
+    @media (max-width: 680px) {
+      .values-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .value-card h3 {
+      font-size: 1.35rem;
+      margin-bottom: 10px;
+      color: var(--peach-light);
+    }
+    .value-card p {
+      color: var(--text-sec);
+      font-size: 0.96rem;
+    }
+
+    /* ==========================================================================
+       SCENE 6: PRINCIPLES 3D CAROUSEL (320vh)
+       ========================================================================== */
+    #s-principles {
+      height: 320vh;
+    }
+    .principles-inner {
+      width: 100%;
+      text-align: center;
+    }
+    .carousel-viewport {
+      position: relative;
+      height: clamp(270px, 38vh, 340px);
+      margin: 34px auto 12px;
+      perspective: 1200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .carousel-ring {
+      position: relative;
+      width: min(380px, 84vw);
+      height: 250px;
+      transform-style: preserve-3d;
+      will-change: transform;
+      transform: rotateY(calc(var(--p) * -240deg));
+    }
+    .carousel-card {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: left;
+      backface-visibility: hidden;
+    }
+    .carousel-card:nth-child(1) { transform: rotateY(0deg) translateZ(clamp(200px, 26vw, 310px)); }
+    .carousel-card:nth-child(2) { transform: rotateY(120deg) translateZ(clamp(200px, 26vw, 310px)); }
+    .carousel-card:nth-child(3) { transform: rotateY(240deg) translateZ(clamp(200px, 26vw, 310px)); }
+    .carousel-card .badge {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .carousel-card h3 {
+      font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+      margin-bottom: 10px;
+      color: var(--peach-light);
+    }
+    .carousel-card p {
+      font-size: 0.95rem;
+      color: var(--text-sec);
+    }
+
+    /* ==========================================================================
+       SCENE 7: EQUALITY CHIPS (260vh)
+       ========================================================================== */
+    #s-equality {
+      height: 260vh;
+    }
+    .equality-stage {
+      text-align: center;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .chips-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin: 34px auto 28px;
+      max-width: 820px;
+    }
+    .eq-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, rgba(26, 26, 38, 0.92), rgba(12, 12, 20, 0.94));
+      border: 1px solid rgba(126, 224, 195, 0.36);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: clamp(0.9rem, 1.4vw, 1.05rem);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      will-change: transform, opacity;
+      --t: clamp(0, calc(var(--p) / 0.82), 1);
+      --inv: calc(1 - var(--t));
+      transform: translate3d(calc(var(--sx) * var(--inv)), calc(var(--sy) * var(--inv)), 0)
+                 rotate(calc(var(--sr) * var(--inv)))
+                 scale(calc(0.55 + var(--t) * 0.45));
+      opacity: calc(0.15 + var(--t) * 0.85);
+    }
+
+    /* ==========================================================================
+       SCENE 8: FAIR TREATMENT (230vh)
+       ========================================================================== */
+    #s-fair {
+      height: 230vh;
+    }
+    .fair-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: 32px;
+      align-items: stretch;
+    }
+    @media (max-width: 760px) {
+      .fair-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .fair-card-old {
+      will-change: transform, opacity;
+      opacity: calc(1 - var(--p) * 0.62);
+      transform: scale(calc(1 - var(--p) * 0.06));
+    }
+    .fair-card-new {
+      will-change: transform, opacity;
+      --slide: clamp(0, calc((var(--p) - 0.12) / 0.65), 1);
+      opacity: calc(0.18 + var(--slide) * 0.82);
+      transform: translate3d(calc((1 - var(--slide)) * 90px), 0, 0) rotate(calc((1 - var(--slide)) * 6deg));
+    }
+    .fair-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-sec);
+    }
+    .card.hot .fair-tag {
+      background: rgba(255, 180, 138, 0.2);
+      color: var(--peach-light);
+    }
+    .fair-grid h3 {
+      font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+      margin-bottom: 12px;
+    }
+    .fair-grid p {
+      color: var(--text-sec);
+    }
+
+    /* ==========================================================================
+       SCENE 9: INCLUSION 6 STACKED CARDS (380vh)
+       ========================================================================== */
+    #s-inclusion {
+      height: 380vh;
+    }
+    .inclusion-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: clamp(24px, 4vw, 56px);
+      align-items: center;
+    }
+    @media (max-width: 860px) {
+      .inclusion-layout {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+    }
+    .stack-stage {
+      position: relative;
+      height: clamp(290px, 42vh, 360px);
+    }
+    .stack-card {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      will-change: transform, opacity;
+      --st: clamp(0, calc((var(--p) - var(--start)) / 0.16), 1);
+      transform: translate3d(0, calc((1 - var(--st)) * 220px + var(--idx) * 12px), 0) scale(calc(0.94 + var(--st) * 0.06));
+      opacity: var(--st);
+    }
+    .stack-card-num {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: var(--peach);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .stack-card h3 {
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+    .stack-card p {
+      color: var(--text-sec);
+      font-size: 0.95rem;
+    }
+
+    /* ==========================================================================
+       SCENE 10: CENTRAL MESSAGE ZOOM-THROUGH (220vh)
+       ========================================================================== */
+    #s-central {
+      height: 220vh;
+    }
+    .central-stage {
+      text-align: center;
+      max-width: 1020px;
+      margin: 0 auto;
+      will-change: transform, opacity;
+      transform: scale(calc(0.75 + var(--p) * var(--p) * 3.4));
+      opacity: calc(1 - clamp(0, (var(--p) - 0.68) / 0.3, 1));
+    }
+    .central-sub {
+      margin: 24px auto 0;
+      max-width: 58ch;
+      font-size: clamp(0.92rem, 1.35vw, 1.08rem);
+      color: var(--text-sec);
+      opacity: calc(1 - clamp(0, (var(--p) - 0.45) / 0.25, 1));
+    }
+
+    /* ==========================================================================
+       SCENE 11: PROPOSALS HORIZONTAL TRACK (560vh)
+       ========================================================================== */
+    #s-proposals {
+      height: 560vh;
+    }
+    .proposals-viewport {
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+    .proposals-track {
+      display: flex;
+      align-items: stretch;
+      gap: clamp(20px, 3vw, 40px);
+      padding: 0 clamp(20px, 6vw, 80px);
+      will-change: transform;
+      transform: translate3d(var(--tx, 0px), 0, 0);
+    }
+    .prop-panel {
+      flex: 0 0 min(86vw, 760px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-height: calc(100vh - 150px);
+      overflow-y: auto;
+    }
+    .prop-panel-intro {
+      flex: 0 0 min(86vw, 560px);
+    }
+    .prop-num {
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: clamp(48px, 6.5vw, 88px);
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+      background: linear-gradient(135deg, var(--blue), var(--peach));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 10px;
+    }
+    .prop-panel h3 {
+      font-size: clamp(1.3rem, 2.2vw, 1.85rem);
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    .prop-refs {
+      font-size: 0.78rem;
+      color: var(--peach-light);
+      margin-bottom: 16px;
+      letter-spacing: 0.02em;
+    }
+    .prop-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 640px) {
+      .prop-meta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .prop-meta-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .prop-meta-box strong {
+      display: block;
+      font-size: 0.74rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--mint);
+      margin-bottom: 6px;
+    }
+    .prop-meta-box p {
+      font-size: 0.88rem;
+      color: var(--text-sec);
+      line-height: 1.48;
+    }
+    .prop-list-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--peach);
+      margin-bottom: 8px;
+    }
+    .prop-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .prop-list li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 0.88rem;
+      color: var(--text-sec);
+      line-height: 1.45;
+    }
+    .prop-list li::before {
+      content: "✦";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--peach);
+      font-size: 0.72rem;
+    }
+
+    /* ==========================================================================
+       SCENE 12: RECOGNISE AND RESPOND (300vh)
+       ========================================================================== */
+    #s-recognise {
+      height: 300vh;
+    }
+    .recognise-wrap {
+      max-width: 820px;
+      margin-right: auto;
+    }
+    .timeline {
+      position: relative;
+      margin: 26px 0 22px;
+      padding-left: 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .timeline-track {
+      position: absolute;
+      left: 9px;
+      top: 6px;
+      bottom: 6px;
+      width: 3px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .timeline-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, var(--pink), var(--peach));
+      box-shadow: 0 0 14px var(--pink);
+      transform-origin: 50% 0;
+      transform: scaleY(var(--p));
+      will-change: transform;
+    }
+    .step-item {
+      position: relative;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: rgba(18, 18, 28, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      opacity: 0.34;
+      transform: translate3d(14px, 0, 0);
+      transition: opacity 0.32s ease, transform 0.32s ease, border-color 0.32s ease;
+    }
+    .step-item::before {
+      content: "";
+      position: absolute;
+      left: -30px;
+      top: 20px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #1b1b28;
+      border: 2px solid rgba(255, 255, 255, 0.32);
+      transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .step-item.active {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      border-color: rgba(255, 143, 168, 0.48);
+    }
+    .step-item.active::before {
+      background: var(--pink);
+      border-color: #ffffff;
+      box-shadow: 0 0 14px var(--pink);
+    }
+    .step-item h3 {
+      font-size: 1.08rem;
+      color: var(--peach-light);
+      margin-bottom: 4px;
+    }
+    .step-item p {
+      font-size: 0.9rem;
+      color: var(--text-sec);
+      line-height: 1.45;
+    }
+    .scope-notice {
+      padding: 18px 22px;
+      font-size: 0.92rem;
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       SCENE 13: CHECKLIST (normal flow)
+       ========================================================================== */
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(240px, 0.65fr);
+      gap: 28px;
+      margin-top: 32px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .checklist-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 18px 22px;
+      border-radius: 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      transition: border-color 0.24s ease, transform 0.24s ease;
+    }
+    .check-item:hover {
+      border-color: rgba(126, 224, 195, 0.45);
+      transform: translateX(4px);
+    }
+    .check-item input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+    .check-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: grid;
+      place-items: center;
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+    .check-box svg {
+      width: 14px;
+      height: 14px;
+      stroke: #09090d;
+      stroke-width: 3;
+      fill: none;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .check-item input:checked + .check-box {
+      background: var(--mint);
+      border-color: var(--mint);
+      box-shadow: 0 0 14px rgba(126, 224, 195, 0.5);
+    }
+    .check-item input:checked + .check-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .check-item input:focus-visible + .check-box {
+      outline: 2px solid var(--peach);
+      outline-offset: 3px;
+    }
+    .check-text {
+      color: var(--text-sec);
+      font-size: 0.96rem;
+      line-height: 1.5;
+    }
+    .ring-panel {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .ring-svg {
+      width: 168px;
+      height: 168px;
+      transform: rotate(-90deg);
+    }
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.12);
+      stroke-width: 10;
+    }
+    .ring-fg {
+      fill: none;
+      stroke: var(--mint);
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 439.82;
+      stroke-dashoffset: 439.82;
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 0 8px rgba(126, 224, 195, 0.55));
+    }
+    .ring-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+    .ring-count {
+      position: absolute;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .ring-status {
+      font-size: 0.9rem;
+      color: var(--text-sec);
+    }
+    .btn-subtle {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+    .btn-subtle:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       SCENE 14: GLOSSARY 3D FLIP CARDS (normal flow)
+       ========================================================================== */
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+      margin-top: 32px;
+    }
+    @media (max-width: 960px) {
+      .glossary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 620px) {
+      .glossary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .flip-wrap {
+      perspective: 1100px;
+      min-height: 230px;
+    }
+    .flip-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 230px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      text-align: left;
+      color: inherit;
+      font: inherit;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flip-card[aria-pressed="true"] {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flip-front h3 {
+      font-size: 1.45rem;
+      color: var(--peach-light);
+    }
+    .flip-hint {
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+      border-color: rgba(255, 180, 138, 0.42);
+      background: linear-gradient(155deg, rgba(36, 26, 38, 0.95), rgba(14, 12, 20, 0.96));
+    }
+    .flip-back h3 {
+      font-size: 1.05rem;
+      color: var(--peach);
+      margin-bottom: 8px;
+    }
+    .flip-back p {
+      font-size: 0.92rem;
+      color: var(--text-sec);
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       SCENE 15: REFERENCES & ENDING (normal flow)
+       ========================================================================== */
+    .refs-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 28px;
+    }
+    @media (max-width: 780px) {
+      .refs-list {
+        grid-template-columns: 1fr;
+      }
+    }
+    .ref-item {
+      padding: 20px 22px;
+      border-radius: 20px;
+      background: rgba(16, 16, 24, 0.86);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--text-sec);
+      line-height: 1.55;
+      word-break: break-word;
+    }
+    .ref-item a {
+      color: var(--peach-light);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .ref-item a:hover {
+      color: var(--peach);
+    }
+
+    .ending-climax {
+      margin-top: clamp(80px, 12vh, 140px);
+      padding: clamp(48px, 8vh, 96px) 20px 140px;
+      text-align: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .ending-cta {
+      margin-top: 32px;
+      padding: 16px 32px;
+      font-size: 1.02rem;
+    }
+    .credits {
+      margin-top: 44px;
+      font-size: 0.86rem;
+      color: var(--text-dim);
+      max-width: 66ch;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.6;
+    }
+
+    /* ==========================================================================
+       REDUCED MOTION SUPPORT (Calm, Static, Readable Normal Flow)
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      #gl-canvas, #char-canvas, .speech-bubble, .cursor-ring, .cursor-dot {
+        display: none !important;
+      }
+      .scene {
+        height: auto !important;
+      }
+      .scene-sticky {
+        position: relative !important;
+        height: auto !important;
+        min-height: auto !important;
+        padding: 72px 0 !important;
+        overflow: visible !important;
+      }
+      .cover-stage, .quote-mark, .quote-text, .central-stage, .central-sub,
+      .fair-card-old, .fair-card-new, .eq-chip, .reveal {
+        transform: none !important;
+        opacity: 1 !important;
+        animation: none !important;
+      }
+      .cover-title .char {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+      }
+      .quote-text {
+        color: var(--peach-light) !important;
+        background: none !important;
+      }
+      .lit-word {
+        opacity: 1 !important;
+      }
+      .carousel-viewport {
+        height: auto !important;
+        perspective: none !important;
+      }
+      .carousel-ring {
+        width: 100% !important;
+        height: auto !important;
+        transform: none !important;
+        display: grid !important;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) !important;
+        gap: 18px !important;
+      }
+      .carousel-card {
+        position: relative !important;
+        transform: none !important;
+      }
+      .stack-stage {
+        height: auto !important;
+        display: grid !important;
+        gap: 16px !important;
+      }
+      .stack-card {
+        position: relative !important;
+        transform: none !important;
+        opacity: 1 !important;
+      }
+      .proposals-viewport {
+        width: 100% !important;
+        overflow: visible !important;
+      }
+      .proposals-track {
+        flex-direction: column !important;
+        transform: none !important;
+        padding: 0 clamp(20px, 4vw, 56px) !important;
+        max-width: 1180px !important;
+        margin: 0 auto !important;
+      }
+      .prop-panel, .prop-panel-intro {
+        flex: 1 1 auto !important;
+        max-height: none !important;
+      }
+      .step-item {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .timeline-fill {
+        transform: scaleY(1) !important;
+      }
+      .marquee-row-1, .marquee-row-2 {
+        transform: none !important;
+        white-space: normal !important;
+        font-size: clamp(28px, 5vw, 52px) !important;
+      }
+      .scroll-cue-dot {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Pular para o conteúdo principal</a>
+
+  <!-- Decorative layers (aria-hidden) -->
+  <canvas id="gl-canvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="progress-bar-wrap" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+  <!-- 2D Stick-Figure Characters Band -->
+  <canvas id="char-canvas" aria-hidden="true"></canvas>
+  <div id="speech-bubble" class="speech-bubble" aria-hidden="true"></div>
+
+  <!-- Custom Desktop Cursor -->
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+
+  <!-- Fixed Right Chapter Dots Navigation -->
+  <nav class="chapter-nav" id="chapter-nav" aria-label="Navegação por capítulos do guia"></nav>
+
+  <!-- Fixed Bottom-Centre Control Dock (ONLY element using backdrop-filter) -->
+  <div class="control-dock" role="region" aria-label="Controles de leitura e modo vídeo">
+    <button type="button" id="btn-video" class="dock-btn dock-btn-primary" aria-pressed="false">▶ Assistir como vídeo</button>
+    <button type="button" id="btn-speed" class="dock-btn" aria-label="Velocidade do modo vídeo: 1 vez">1×</button>
+    <button type="button" id="btn-top" class="dock-btn dock-btn-icon" aria-label="Voltar ao topo">↑</button>
+  </div>
+
+  <main id="main-content">
+    <!-- ======================================================================
+         SCENE 1: COVER
+         ====================================================================== -->
+    <section id="s-cover" class="scene" data-title="Início" data-shape="sphere" data-tint="1.0,0.71,0.54" data-ox="0.0" aria-labelledby="h-cover">
+      <div class="scene-sticky">
+        <div class="container">
+          <div class="cover-stage">
+            <span class="eyebrow">Guia digital educativo · UNIFEBE</span>
+            <div class="cover-title-wrap" id="cover-title-wrap">
+              <h1 id="h-cover" class="h-xl cover-title" data-split-title>Todo mundo <em>cabe</em> na universidade.</h1>
+            </div>
+            <p class="cover-sub">Inclusão e liberdade contra a discriminação na vida universitária.</p>
+            <p class="cover-scope">Público-alvo: estudantes, docentes, equipe técnico-administrativa e demais integrantes da comunidade acadêmica da UNIFEBE. Proposta educacional baseada em literatura acadêmica e documentos oficiais de direitos humanos.</p>
+            <div class="scroll-cue" aria-hidden="true">
+              <span class="scroll-cue-dot"></span>
+              <span>Role para explorar · clique no fundo</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCENE 2: MARQUEE
+         ====================================================================== -->
+    <section id="s-marquee" class="scene" data-title="Valores" data-shape="sphere" data-tint="0.44,0.53,1.0" data-ox="0.0" aria-label="Palavras-chave de direitos humanos e inclusão">
+      <div class="scene-sticky">
+        <div class="marquee-wrap">
+          <div class="marquee-row marquee-row-1" aria-hidden="true">
+            <span>Direitos humanos ✦ Inclusão ✦ Equidade ✦ Dignidade ✦</span>
+            <span>Direitos humanos ✦ Inclusão ✦ Equidade ✦ Dignidade ✦</span>
+            <span>Direitos humanos ✦ Inclusão ✦ Equidade ✦ Dignidade ✦</span>
+          </div>
+          <div class="marquee-row marquee-row-2" aria-hidden="true">
+            <span>acessibilidade · pertencimento · respeito ·</span>
+            <span>acessibilidade · pertencimento · respeito ·</span>
+            <span>acessibilidade · pertencimento · respeito ·</span>
+            <span>acessibilidade · pertencimento · respeito ·</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCENE 3: HUMAN RIGHTS
+         ====================================================================== -->
+    <section id="s-rights" class="scene" data-title="Direitos humanos" data-shape="people" data-tint="1.0,0.71,0.54" data-ox="0.45" aria-labelledby="h-rights">
+      <div class="scene-sticky">
+        <div class="container">
+          <div class="rights-box">
+            <span class="eyebrow" id="h-rights">Fundamentos · Direitos humanos</span>
+            <p class="lit-sentence" id="lit-sentence" data-lit-text="Direitos humanos são direitos e liberdades fundamentais que pertencem a todas as pessoas, simplesmente por existirem, e protegem a dignidade de cada uma.">
+              Direitos humanos são direitos e liberdades fundamentais que pertencem a todas as pessoas, simplesmente por existirem, e protegem a dignidade de cada uma.
+            </p>
+            <p class="source-note">Fonte: OHCHR ([s. d.]).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCENE 4: QUOTE
+         ====================================================================== -->
+    <section id="s-quote" class="scene" data-title="Dignidade" data-shape="people" data-tint="1.0,0.85,0.72" data-ox="-0.45" aria-label="Citação da Declaração Universal dos Direitos Humanos">
+      <div class="scene-sticky">
+        <div class="container">
+          <div class="quote-stage">
+            <span class="quote-mark" aria-hidden="true">“</span>
+            <blockquote class="quote-text">Todos os seres humanos nascem livres e iguais em dignidade e direitos.</blockquote>
+            <p class="source-note">Declaração Universal dos Direitos Humanos — ONU (1948, art. 1º).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCENE 5: UNIFEBE MISSION
+         ====================================================================== -->
+    <section id="s-mission" class="scene scene-flow" data-title="Missão UNIFEBE" data-shape="sphere" data-tint="0.49,0.88,0.76" data-ox="0.48" aria-labelledby="h-mission">
+      <div class="container">
+        <div class="mission-layout reveal">
+          <span class="eyebrow">Identidade institucional · UNIFEBE</span>
+          <h2 id="h-mission" class="h-lg">Educação comprometida com a <em>qualidade de vida</em></h2>
+          <blockquote class="mission-quote">
+            “A UNIFEBE tem como missão atuar no Ensino Superior desenvolvendo seres humanos comprometidos com a qualidade de vida.”
+          </blockquote>
+          <p class="lead">
+            Em sintonia com o Artigo 26 da Declaração Universal dos Direitos Humanos (ONU, 1948), a educação orienta-se ao pleno desenvolvimento da personalidade humana e ao fortalecimento do respeito pelos direitos humanos e pelas liberdades fundamentais.
+          </p>
+          <div class="values-grid">
+            <article class="card tilt value-card">
+              <h3>Justiça</h3>
+              <p>Fomentar a justiça nas relações acadêmicas, promovendo convivência equitativa para toda a comunidade.</p>
+            </article>
+            <article class="card tilt value-card">
+              <h3>Promoção social</h3>
+              <p>Desenvolver seres humanos comprometidos com a qualidade de vida e com a transformação social.</p>
+            </article>
+            <article class="card tilt value-card">
+              <h3>Ética</h3>
+              <p>Primar pela ética e pela probidade nas relações pessoais, acadêmicas e de trabalho.</p>
+            </article>
+            <article class="card tilt value-card">
+              <h3>Solidariedade</h3>
+              <p>Apoiar a solidariedade entre as pessoas e os povos, fortalecendo o respeito mútuo no campus.</p>
+            </article>
+          </div>
+          <p class="source-note">Fontes: UNIFEBE (2021, arts. 5º e 6º, p. 3–4); ONU (1948, art. 26).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCENE 6: PRINCIPLES 3D CAROUSEL
+         ====================================================================== -->
+    <section id="s-principles" class="scene" data-title="Princípios" data-shape="rings" data-tint="0.44,0.53,1.0" data-ox="-0.42" aria-labelledby="h-principles">
+      <div class="scene-sticky">
+        <div class="container principles-inner">
+          <span class="eyebrow">Declaração de Viena · ONU (1993)</span>
+          <h2 id="h-principles" class="h-lg">Princípios <em>interligados</em></h2>
+          <div class="carousel-viewport">
+            <div class="carousel-ring">
+              <article class="card carousel-card">
+                <span class="badge">01 · Princípio</span>
+                <h3>Universais</h3>
+                <p>Pertencem a todas as pessoas em qualquer lugar, simplesmente por existirem como seres humanos.</p>
+              </article>
+              <article class="card carousel-card">
+                <span class="badge">02 · Princípio</span>
+                <h3>Indivisíveis</h3>
+                <p>Formam um todo inseparável de garantias que protegem a dignidade humana em conjunto.</p>
+              </article>
+              <article class="card carousel-card">
+                <span class="badge">03 · Princípio</span>
+                <h3>Interdependentes</h3>
+                <p>Um direito depende da proteção dos demais: na universidade, o direito à educação relaciona-se diretamente à segurança, à dignidade, à igualdade e à liberdade contra humilhações ou assédio.</p>
+              </article>
+            </div>
+          </div>
+          <p class="source-note">Fonte: Declaração e Programa de Ação de Viena — ONU (1993, p. 3, par. 5).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCENE 7: EQUALITY
+         ====================================================================== -->
+    <section id="s-equality" class="scene" data-title="Igualdade" data-shape="plane" data-tint="0.49,0.88,0.76" data-ox="0.0" aria-labelledby="h-equality">
+      <div class="scene-sticky">
+        <div class="container equality-stage">
+          <span class="eyebrow">Igualdade e liberdade contra a discriminação</span>
+          <h2 id="h-equality" class="h-lg">Direitos garantidos <em>sem distinção</em></h2>
+          <div class="chips-cloud" role="list" aria-label="Características protegidas contra distinção injusta">
+            <span class="eq-chip" role="listitem" style="--sx:-260px;--sy:-140px;--sr:-24deg;">raça</span>
+            <span class="eq-chip" role="listitem" style="--sx:210px;--sy:-160px;--sr:19deg;">cor</span>
+            <span class="eq-chip" role="listitem" style="--sx:-320px;--sy:60px;--sr:-18deg;">sexo</span>
+            <span class="eq-chip" role="listitem" style="--sx:290px;--sy:-40px;--sr:22deg;">idioma</span>
+            <span class="eq-chip" role="listitem" style="--sx:-140px;--sy:-210px;--sr:15deg;">religião</span>
+            <span class="eq-chip" role="listitem" style="--sx:180px;--sy:150px;--sr:-16deg;">opinião política ou outra</span>
+            <span class="eq-chip" role="listitem" style="--sx:-280px;--sy:170px;--sr:21deg;">origem nacional ou social</span>
+            <span class="eq-chip" role="listitem" style="--sx:310px;--sy:110px;--sr:-22deg;">riqueza</span>
+            <span class="eq-chip" role="listitem" style="--sx:-90px;--sy:210px;--sr:14deg;">nascimento</span>
+            <span class="eq-chip" role="listitem" style="--sx:90px;--sy:-190px;--sr:-19deg;">outra condição</span>
+          </div>
+          <p class="lead" style="margin:0 auto;">Ninguém deve sofrer tratamento injusto, humilhação ou exclusão em salas de aula, avaliações, grupos de trabalho, atendimentos ou atividades institucionais.</p>
+          <p class="source-note">Fonte: Declaração Universal dos Direitos Humanos — ONU (1948, art. 2º).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCENE 8: FAIR TREATMENT
+         ====================================================================== -->
+    <section id="s-fair" class="scene" data-title="Equidade" data-shape="plane" data-tint="1.0,0.56,0.66" data-ox="-0.44" aria-labelledby="h-fair">
+      <div class="scene-sticky">
+        <div class="container">
+          <span class="eyebrow">Equidade e remoção de barreiras</span>
+          <h2 id="h-fair" class="h-lg">Tratar de forma <em>justa</em></h2>
+          <div class="fair-grid">
+            <article class="card fair-card-old">
+              <span class="fair-tag">Abordagem limitada</span>
+              <h3>Tratamento idêntico</h3>
+              <p>Oferecer exatamente o mesmo recurso a todas as pessoas, sem considerar barreiras físicas, digitais, comunicacionais ou pedagógicas que impedem a participação real.</p>
+            </article>
+            <article class="card hot tilt fair-card-new">
+              <span class="fair-tag">Equidade na prática</span>
+              <h3>Tratamento justo</h3>
+              <p>Reconhecer diferentes necessidades, remover barreiras e disponibilizar adaptações adequadas para garantir oportunidades justas de aprendizagem e participação.</p>
+            </article>
+          </div>
+          <p class="source-note">Fontes: UNESCO (2017, p. 13); ONU (1948, arts. 1º, 2º e 26).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCENE 9: INCLUSION (6 STACKED CARDS)
+         ====================================================================== -->
+    <section id="s-inclusion" class="scene" data-title="Inclusão" data-shape="torus" data-tint="1.0,0.71,0.54" data-ox="0.46" aria-labelledby="h-inclusion">
+      <div class="scene-sticky">
+        <div class="container">
+          <div class="inclusion-layout">
+            <div>
+              <span class="eyebrow">Inclusão no ensino superior</span>
+              <h2 id="h-inclusion" class="h-lg">Seis dimensões da <em>inclusão</em></h2>
+              <p class="lead" style="margin-top:16px;">Incluir vai além de permitir a matrícula: envolve práticas pedagógicas, currículos, ambientes físicos e digitais, materiais didáticos e atitudes cotidianas.</p>
+              <p class="source-note">Fonte: Filippou, Acquah e Bengs (2025).</p>
+            </div>
+            <div class="stack-stage">
+              <article class="card stack-card" style="--start:0.00;--idx:0;">
+                <span class="stack-card-num">01 / 06</span>
+                <h3>Acesso</h3>
+                <p>Assegurar o direito de acesso ao ensino superior com acolhimento a estudantes com diferentes experiências e necessidades.</p>
+              </article>
+              <article class="card stack-card" style="--start:0.15;--idx:1;">
+                <span class="stack-card-num">02 / 06</span>
+                <h3>Participação</h3>
+                <p>Apoiar a participação efetiva nos estudos e na vida universitária, reduzindo fatores de exclusão ou marginalização.</p>
+              </article>
+              <article class="card stack-card" style="--start:0.30;--idx:2;">
+                <span class="stack-card-num">03 / 06</span>
+                <h3>Espaços</h3>
+                <p>Promover ambientes físicos e digitais acessíveis que permitam presença e convivência com autonomia e segurança.</p>
+              </article>
+              <article class="card stack-card" style="--start:0.45;--idx:3;">
+                <span class="stack-card-num">04 / 06</span>
+                <h3>Currículo e ensino</h3>
+                <p>Adotar currículos centrados no estudante, estratégias de ensino diferenciadas e avaliações claras e flexíveis.</p>
+              </article>
+              <article class="card stack-card" style="--start:0.60;--idx:4;">
+                <span class="stack-card-num">05 / 06</span>
+                <h3>Materiais</h3>
+                <p>Disponibilizar textos, slides e recursos didáticos acessíveis, legíveis e compatíveis com tecnologias assistivas.</p>
+              </article>
+              <article class="card hot stack-card" style="--start:0.75;--idx:5;">
+                <span class="stack-card-num">06 / 06</span>
+                <h3>Pertencimento</h3>
+                <p>Fortalecer comunidades acadêmicas respeitosas nas quais cada pessoa se sinta parte da universidade.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCENE 10: CENTRAL MESSAGE
+         ====================================================================== -->
+    <section id="s-central" class="scene" data-title="Mensagem central" data-shape="torus" data-tint="1.0,0.85,0.72" data-ox="0.0" aria-labelledby="h-central">
+      <div class="scene-sticky">
+        <div class="container">
+          <div class="central-stage">
+            <h2 id="h-central" class="h-xl">Cada estudante <em>importa</em>, e importa igualmente.</h2>
+            <p class="central-sub">Construir uma universidade inclusiva exige políticas, estratégias, processos e ações voltadas ao sucesso de todos os estudantes. — UNESCO (2017, p. 13); Moriña (2017, p. 3).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCENE 11: PROPOSALS (HORIZONTAL TRACK)
+         ====================================================================== -->
+    <section id="s-proposals" class="scene" data-title="Propostas" data-shape="helix" data-tint="0.44,0.53,1.0" data-ox="0.0" aria-labelledby="h-proposals">
+      <div class="scene-sticky">
+        <div class="proposals-viewport">
+          <div class="proposals-track" id="proposals-track">
+            <!-- Intro Panel -->
+            <article class="card prop-panel prop-panel-intro">
+              <span class="eyebrow">Propostas práticas · UNIFEBE</span>
+              <h2 id="h-proposals" class="h-lg">Quatro caminhos para o <em>cotidiano</em></h2>
+              <p class="lead" style="margin-top:18px;font-size:1.02rem;">
+                Baseadas em documentos oficiais de direitos humanos e literatura acadêmica, estas quatro propostas apresentam ações educativas sugeridas para estudantes, docentes e equipe técnico-administrativa da UNIFEBE. Trata-se de possibilidades educativas, e não de políticas institucionais vigentes ou resultados empíricos verificados.
+              </p>
+            </article>
+
+            <!-- Proposal 01 -->
+            <article class="card prop-panel">
+              <div class="prop-num">01</div>
+              <h3>Comunicação Inclusiva e Convivência Respeitosa no Cotidiano</h3>
+              <p class="prop-refs">Referências-base: ONU (1948, arts. 1º e 2º); UNIFEBE (2021, p. 3–4); IFC (2024, p. 10)</p>
+              <div class="prop-meta-grid">
+                <div class="prop-meta-box">
+                  <strong>Ação sugerida</strong>
+                  <p>Adotar linguagem clara, respeitosa, positiva e livre de estereótipos em salas de aula, trabalhos em grupo, eventos acadêmicos, atendimentos administrativos e comunicações digitais.</p>
+                </div>
+                <div class="prop-meta-box">
+                  <strong>Finalidade</strong>
+                  <p>Prevenir exclusões sutis, rótulos estigmatizantes e situações de constrangimento, promovendo relações pautadas pela dignidade, ética e solidariedade em todos os espaços universitários.</p>
+                </div>
+              </div>
+              <p class="prop-list-title">Como colocar em prática na UNIFEBE</p>
+              <ul class="prop-list">
+                <li>Perguntar e respeitar o nome e a forma como colegas, estudantes e colaboradores preferem ser chamados.</li>
+                <li>Utilizar linguagem centrada na pessoa e positiva em avisos, apresentações e materiais de divulgação, evitando expressões depreciativas ou termos negativos associados a deficiência, gênero, raça, religião, origem social ou ritmo de aprendizagem.</li>
+                <li>Em trabalhos em grupo, combinar papéis de forma transparente e assegurar espaço de fala e escuta ativa para todos os integrantes.</li>
+                <li>Na docência e no atendimento administrativo, comunicar instruções e critérios avaliativos de forma direta, respeitosa e acessível.</li>
+              </ul>
+            </article>
+
+            <!-- Proposal 02 -->
+            <article class="card prop-panel">
+              <div class="prop-num">02</div>
+              <h3>Materiais Didáticos e Ambientes Digitais Acessíveis</h3>
+              <p class="prop-refs">Referências-base: ONU (1948, art. 26); Filippou, Acquah e Bengs (2025); Moriña (2017, p. 3); IFC (2024, p. 11)</p>
+              <div class="prop-meta-grid">
+                <div class="prop-meta-box">
+                  <strong>Ação sugerida</strong>
+                  <p>Aplicar critérios essenciais de acessibilidade digital e pedagógica em planos de ensino, slides, textos, avaliações, vídeos e ambientes virtuais de aprendizagem.</p>
+                </div>
+                <div class="prop-meta-box">
+                  <strong>Finalidade</strong>
+                  <p>Reduzir barreiras que limitam o acesso ao conhecimento e a participação acadêmica, assegurando que estudantes com diferentes necessidades sensoriais, cognitivas ou tecnológicas possam acompanhar as disciplinas com autonomia.</p>
+                </div>
+              </div>
+              <p class="prop-list-title">Como colocar em prática na UNIFEBE</p>
+              <ul class="prop-list">
+                <li>Disponibilizar slides, textos e roteiros de aula com antecedência, em formatos editáveis ou PDFs compatíveis com leitores de tela (evitando arquivos compostos apenas por imagens escaneadas).</li>
+                <li>Utilizar fontes sem serifa (como Arial, Open Sans ou Inter), tamanho legível (12 pt ou superior em documentos e fonte ampla em slides), espaçamento confortável e contraste adequado entre texto e fundo.</li>
+                <li>Organizar documentos com títulos hierárquicos claros e adicionar texto alternativo descritivo em imagens, gráficos e esquemas relevantes.</li>
+                <li>Priorizar legendas em materiais audiovisuais, considerar recursos de Libras quando pertinente e evitar transmitir informações importantes exclusivamente por meio de cores.</li>
+              </ul>
+            </article>
+
+            <!-- Proposal 03 -->
+            <article class="card prop-panel">
+              <div class="prop-num">03</div>
+              <h3>Reconhecimento de Barreiras e Resposta Responsável a Práticas Discriminatórias</h3>
+              <p class="prop-refs">Referências-base: OHCHR ([s. d.]); ONU (1993, p. 3, par. 5); UNESCO (2017, p. 13)</p>
+              <div class="prop-meta-grid">
+                <div class="prop-meta-box">
+                  <strong>Ação sugerida</strong>
+                  <p>Oferecer orientações educativas que ajudem a identificar barreiras de participação e condutas discriminatórias no ambiente universitário, indicando formas prudentes de acolhimento e busca por suporte oficial.</p>
+                </div>
+                <div class="prop-meta-box">
+                  <strong>Finalidade</strong>
+                  <p>Apoiar estudantes, docentes e colaboradores a diferenciarem divergências acadêmicas legítimas de episódios de humilhação, assédio ou exclusão, incentivando encaminhamentos responsáveis e seguros.</p>
+                </div>
+              </div>
+              <p class="prop-list-title">Como colocar em prática na UNIFEBE</p>
+              <ul class="prop-list">
+                <li>Observar sinais recorrentes de exclusão no cotidiano — como isolamento sistemático em atividades em grupo, interrupções constantes, piadas preconceituosas ou barreiras físicas e digitais desconsideradas.</li>
+                <li>Ao presenciar uma conduta inadequada, evitar reforçar o constrangimento, oferecer escuta respeitosa à pessoa afetada e respeitar sua autonomia ao decidir quais passos tomar.</li>
+                <li>Registrar informações objetivas sobre o ocorrido (data, local e fatos observados) caso a pessoa afetada opte por solicitar orientação institucional.</li>
+                <li>Consultar sempre os canais oficiais vigentes da UNIFEBE — divulgados no portal institucional da universidade — para receber orientação formal conforme as normas e procedimentos atuais da instituição.</li>
+              </ul>
+            </article>
+
+            <!-- Proposal 04 -->
+            <article class="card prop-panel">
+              <div class="prop-num">04</div>
+              <h3>Autorreflexão Contínua e Vocabulário Compartilhado</h3>
+              <p class="prop-refs">Referências-base: UNESCO (2017, p. 13); Moriña (2017, p. 3); IFC (2024, p. 13)</p>
+              <div class="prop-meta-grid">
+                <div class="prop-meta-box">
+                  <strong>Ação sugerida</strong>
+                  <p>Disponibilizar um checklist breve de autorreflexão (de uso privado, não diagnóstico e sem coleta de dados pessoais) combinado com um glossário em linguagem simples.</p>
+                </div>
+                <div class="prop-meta-box">
+                  <strong>Finalidade</strong>
+                  <p>Estimular a revisão periódica das próprias atitudes e práticas cotidianas, consolidando um vocabulário comum sobre direitos humanos, equidade e inclusão em toda a comunidade universitária.</p>
+                </div>
+              </div>
+              <p class="prop-list-title">Como colocar em prática na UNIFEBE</p>
+              <ul class="prop-list">
+                <li>Utilizar o checklist educativo no início de cada semestre letivo, ao planejar disciplinas, organizar eventos estudantis ou formar equipes de projetos acadêmicos.</li>
+                <li>Empregar o glossário em sala de aula, reuniões de colegiado ou encontros de equipes administrativas para esclarecer conceitos como equidade, acessibilidade e barreiras à participação.</li>
+                <li>Incentivar conversas abertas e respeitosas sobre melhorias simples na convivência cotidiana, lembrando que a reflexão individual complementa — mas não substitui — políticas institucionais formais.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCENE 12: RECOGNISE AND RESPOND
+         ====================================================================== -->
+    <section id="s-recognise" class="scene" data-title="Reconhecer e responder" data-shape="burst" data-tint="1.0,0.56,0.66" data-ox="0.45" aria-labelledby="h-recognise">
+      <div class="scene-sticky">
+        <div class="container">
+          <div class="recognise-wrap">
+            <span class="eyebrow">Atuação prudente e responsável</span>
+            <h2 id="h-recognise" class="h-lg">Reconhecer e <em>responder</em></h2>
+            <div class="timeline" id="recognise-timeline">
+              <div class="timeline-track" aria-hidden="true"><div class="timeline-fill"></div></div>
+              <div class="step-item" data-step="0">
+                <h3>1. Observe</h3>
+                <p>Perceba sinais recorrentes de exclusão, como isolamento sistemático em grupos, interrupções constantes, piadas preconceituosas ou barreiras físicas e digitais desconsideradas.</p>
+              </div>
+              <div class="step-item" data-step="1">
+                <h3>2. Acolha</h3>
+                <p>Ao presenciar conduta inadequada, evite reforçar o constrangimento e ofereça escuta respeitosa à pessoa afetada.</p>
+              </div>
+              <div class="step-item" data-step="2">
+                <h3>3. Respeite</h3>
+                <p>Respeite a autonomia da pessoa afetada ao decidir quais passos deseja tomar.</p>
+              </div>
+              <div class="step-item" data-step="3">
+                <h3>4. Registre</h3>
+                <p>Anote informações objetivas (data, local e fatos observados), caso a pessoa opte por solicitar orientação institucional.</p>
+              </div>
+              <div class="step-item" data-step="4">
+                <h3>5. Busque os canais oficiais vigentes da UNIFEBE</h3>
+                <p>Consulte sempre os canais oficiais divulgados no portal institucional da UNIFEBE para orientação formal conforme as normas atuais.</p>
+              </div>
+            </div>
+            <div class="card hot scope-notice" role="note">
+              <strong>Aviso de escopo:</strong> Este guia é estritamente educativo. Ele não constitui política institucional oficial, diagnóstico empírico ou serviço jurídico, e não recebe denúncias, não investiga casos nem aplica sanções.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCENE 13: CHECKLIST
+         ====================================================================== -->
+    <section id="s-checklist" class="scene scene-flow" data-title="Checklist" data-shape="ring" data-tint="0.49,0.88,0.76" data-ox="-0.45" aria-labelledby="h-checklist">
+      <div class="container reveal">
+        <span class="eyebrow">Uso privado · Sem coleta de dados</span>
+        <h2 id="h-checklist" class="h-lg">Checklist de <em>autorreflexão</em></h2>
+        <p class="lead" style="margin-top:12px;">Atividade exclusivamente educativa e não diagnóstica. Nenhum dado é coletado, salvo ou enviado.</p>
+
+        <div class="checklist-grid">
+          <div class="check-list" id="checklist-items">
+            <label class="check-item">
+              <input type="checkbox">
+              <span class="check-box" aria-hidden="true"><svg viewBox="0 0 16 16"><polyline points="3 8.5 6.5 12 13 4.5"/></svg></span>
+              <span class="check-text">Ouço colegas, estudantes e colaboradores com respeito, sem interromper ou desqualificar suas experiências.</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox">
+              <span class="check-box" aria-hidden="true"><svg viewBox="0 0 16 16"><polyline points="3 8.5 6.5 12 13 4.5"/></svg></span>
+              <span class="check-text">Evito piadas, rótulos ou generalizações ligadas a deficiência, gênero, raça, religião, origem social ou aparência.</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox">
+              <span class="check-box" aria-hidden="true"><svg viewBox="0 0 16 16"><polyline points="3 8.5 6.5 12 13 4.5"/></svg></span>
+              <span class="check-text">Ao preparar slides, textos ou apresentações, verifico se a fonte sem serifa está legível e se há bom contraste visual.</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox">
+              <span class="check-box" aria-hidden="true"><svg viewBox="0 0 16 16"><polyline points="3 8.5 6.5 12 13 4.5"/></svg></span>
+              <span class="check-text">Em trabalhos em grupo ou reuniões, ajudo a garantir que todas as pessoas tenham acesso às informações e voz nas decisões.</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox">
+              <span class="check-box" aria-hidden="true"><svg viewBox="0 0 16 16"><polyline points="3 8.5 6.5 12 13 4.5"/></svg></span>
+              <span class="check-text">Quando preparo materiais digitais com imagens ou vídeos, considero texto alternativo descritivo e legendas.</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox">
+              <span class="check-box" aria-hidden="true"><svg viewBox="0 0 16 16"><polyline points="3 8.5 6.5 12 13 4.5"/></svg></span>
+              <span class="check-text">Sei que devo consultar os canais oficiais vigentes da UNIFEBE sempre que precisar de orientação diante de situações de exclusão ou discriminação.</span>
+            </label>
+          </div>
+
+          <aside class="card ring-panel" aria-live="polite">
+            <div class="ring-wrap">
+              <svg class="ring-svg" viewBox="0 0 160 160" aria-hidden="true">
+                <circle class="ring-bg" cx="80" cy="80" r="70"></circle>
+                <circle class="ring-fg" id="ring-fg" cx="80" cy="80" r="70"></circle>
+              </svg>
+              <span class="ring-count" id="ring-count">0/6</span>
+            </div>
+            <p class="ring-status" id="ring-status">Marque os itens que já fazem parte do seu cotidiano acadêmico.</p>
+            <button type="button" class="btn-subtle" id="btn-reset-check">Limpar marcações</button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCENE 14: GLOSSARY
+         ====================================================================== -->
+    <section id="s-glossary" class="scene scene-flow" data-title="Glossário" data-shape="ring" data-tint="1.0,0.71,0.54" data-ox="0.0" aria-labelledby="h-glossary">
+      <div class="container reveal">
+        <span class="eyebrow">Vocabulário compartilhado</span>
+        <h2 id="h-glossary" class="h-lg">Glossário em <em>linguagem simples</em></h2>
+        <p class="lead" style="margin-top:12px;">Passe o cursor para inclinar e clique (ou pressione Enter/Espaço) em cada card para revelar a definição.</p>
+
+        <div class="glossary-grid">
+          <div class="flip-wrap">
+            <button type="button" class="flip-card tilt" aria-pressed="false">
+              <span class="card flip-face flip-front">
+                <span class="eyebrow" style="margin-bottom:0;">Termo 01</span>
+                <h3>Acessibilidade</h3>
+                <span class="flip-hint">Virar card ↻</span>
+              </span>
+              <span class="card flip-face flip-back">
+                <h3>Acessibilidade</h3>
+                <p>Condições físicas, digitais, comunicacionais e pedagógicas que permitem que todas as pessoas participem da vida universitária com autonomia e segurança.</p>
+              </span>
+            </button>
+          </div>
+
+          <div class="flip-wrap">
+            <button type="button" class="flip-card tilt" aria-pressed="false">
+              <span class="card flip-face flip-front">
+                <span class="eyebrow" style="margin-bottom:0;">Termo 02</span>
+                <h3>Barreiras à participação</h3>
+                <span class="flip-hint">Virar card ↻</span>
+              </span>
+              <span class="card flip-face flip-back">
+                <h3>Barreiras à participação</h3>
+                <p>Obstáculos atitudinais, físicos, comunicacionais ou didáticos que dificultam a presença, a aprendizagem ou o pertencimento no ensino superior.</p>
+              </span>
+            </button>
+          </div>
+
+          <div class="flip-wrap">
+            <button type="button" class="flip-card tilt" aria-pressed="false">
+              <span class="card flip-face flip-front">
+                <span class="eyebrow" style="margin-bottom:0;">Termo 03</span>
+                <h3>Direitos humanos</h3>
+                <span class="flip-hint">Virar card ↻</span>
+              </span>
+              <span class="card flip-face flip-back">
+                <h3>Direitos humanos</h3>
+                <p>Direitos e liberdades inerentes a todo ser humano simplesmente por existir, voltados à proteção da dignidade.</p>
+              </span>
+            </button>
+          </div>
+
+          <div class="flip-wrap">
+            <button type="button" class="flip-card tilt" aria-pressed="false">
+              <span class="card flip-face flip-front">
+                <span class="eyebrow" style="margin-bottom:0;">Termo 04</span>
+                <h3>Discriminação</h3>
+                <span class="flip-hint">Virar card ↻</span>
+              </span>
+              <span class="card flip-face flip-back">
+                <h3>Discriminação</h3>
+                <p>Qualquer distinção, exclusão ou tratamento desigual injusto baseado em características pessoais, identidade ou condição social que comprometa o exercício de direitos.</p>
+              </span>
+            </button>
+          </div>
+
+          <div class="flip-wrap">
+            <button type="button" class="flip-card tilt" aria-pressed="false">
+              <span class="card flip-face flip-front">
+                <span class="eyebrow" style="margin-bottom:0;">Termo 05</span>
+                <h3>Equidade</h3>
+                <span class="flip-hint">Virar card ↻</span>
+              </span>
+              <span class="card flip-face flip-back">
+                <h3>Equidade</h3>
+                <p>Compromisso com a justiça educacional, reconhecendo que a educação de cada estudante tem igual importância e pode requerer apoios específicos para garantir oportunidades justas.</p>
+              </span>
+            </button>
+          </div>
+
+          <div class="flip-wrap">
+            <button type="button" class="flip-card tilt" aria-pressed="false">
+              <span class="card flip-face flip-front">
+                <span class="eyebrow" style="margin-bottom:0;">Termo 06</span>
+                <h3>Inclusão</h3>
+                <span class="flip-hint">Virar card ↻</span>
+              </span>
+              <span class="card flip-face flip-back">
+                <h3>Inclusão</h3>
+                <p>Conjunto contínuo de políticas, práticas e processos que asseguram acesso, participação e redução da exclusão em comunidades, espaços, currículos e materiais de estudo.</p>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCENE 15: REFERENCES & ENDING
+         ====================================================================== -->
+    <section id="s-ending" class="scene scene-flow" data-title="Referências" data-shape="sphere" data-tint="1.0,0.85,0.72" data-ox="0.0" aria-labelledby="h-refs">
+      <div class="container reveal">
+        <span class="eyebrow">Fontes consultadas · Normas ABNT</span>
+        <h2 id="h-refs" class="h-lg">Referências do <em>guia</em></h2>
+
+        <ol class="refs-list">
+          <li class="ref-item">
+            FILIPPOU, Kalypso; ACQUAH, Emmanuel O.; BENGS, Anette. Inclusive policies and practices in higher education: a systematic literature review. <strong>Review of Education</strong>, v. 13, n. 1, e70034, 2025. DOI: <a href="https://doi.org/10.1002/rev3.70034" target="_blank" rel="noopener noreferrer">https://doi.org/10.1002/rev3.70034</a>.
+          </li>
+          <li class="ref-item">
+            INTERNATIONAL FINANCE CORPORATION (IFC). <strong>Investing in Inclusion: A Guide to Disability Inclusive Education for Higher Education Institutions</strong>. Washington, DC: IFC, 2024. Disponível em: <a href="https://www.ifc.org/content/dam/ifc/doc/2024/disability-inclusive-education-guide-for-higher-education-institutions.pdf" target="_blank" rel="noopener noreferrer">https://www.ifc.org/content/dam/ifc/doc/2024/disability-inclusive-education-guide-for-higher-education-institutions.pdf</a>. Acesso em: 24 nov. 2026.
+          </li>
+          <li class="ref-item">
+            MORIÑA, Anabel. Inclusive education in higher education: challenges and opportunities. <strong>European Journal of Special Needs Education</strong>, v. 32, n. 1, p. 3–17, 2017. DOI: <a href="https://doi.org/10.1080/08856257.2016.1254964" target="_blank" rel="noopener noreferrer">https://doi.org/10.1080/08856257.2016.1254964</a>.
+          </li>
+          <li class="ref-item">
+            OFFICE OF THE UNITED NATIONS HIGH COMMISSIONER FOR HUMAN RIGHTS (OHCHR). <strong>What are human rights?</strong> [S. l.], [s. d.]. Disponível em: <a href="https://europe.ohchr.org/index.php/human-rights/what-are-human-rights" target="_blank" rel="noopener noreferrer">https://europe.ohchr.org/index.php/human-rights/what-are-human-rights</a>. Acesso em: 22 nov. 2026.
+          </li>
+          <li class="ref-item">
+            UNIFEBE. <strong>Estatuto do Centro Universitário de Brusque</strong>. Brusque, SC: UNIFEBE, 2021. Disponível em: <a href="https://www.unifebe.edu.br/site/wp-content/uploads/estatuto-da-unifebe.pdf" target="_blank" rel="noopener noreferrer">https://www.unifebe.edu.br/site/wp-content/uploads/estatuto-da-unifebe.pdf</a>. Acesso em: 22 nov. 2026.
+          </li>
+          <li class="ref-item">
+            UNITED NATIONS. <strong>Universal Declaration of Human Rights</strong>. Paris: United Nations, 1948. Disponível em: <a href="https://www.un.org/about-us/universal-declaration-of-human-rights" target="_blank" rel="noopener noreferrer">https://www.un.org/about-us/universal-declaration-of-human-rights</a>. Acesso em: 22 nov. 2026.
+          </li>
+          <li class="ref-item">
+            UNITED NATIONS. <strong>Vienna Declaration and Programme of Action</strong>. A/CONF.157/23, 12 July 1993. Disponível em: <a href="https://www.ohchr.org/sites/default/files/vienna.pdf" target="_blank" rel="noopener noreferrer">https://www.ohchr.org/sites/default/files/vienna.pdf</a>. Acesso em: 22 nov. 2026.
+          </li>
+          <li class="ref-item">
+            UNITED NATIONS EDUCATIONAL, SCIENTIFIC AND CULTURAL ORGANIZATION (UNESCO). <strong>A guide for ensuring inclusion and equity in education</strong>. Paris: UNESCO, 2017. Disponível em: <a href="https://unesdoc.unesco.org/ark:/48223/pf0000248254" target="_blank" rel="noopener noreferrer">https://unesdoc.unesco.org/ark:/48223/pf0000248254</a>. Acesso em: 24 nov. 2026.
+          </li>
+        </ol>
+
+        <footer class="ending-climax">
+          <h2 class="h-xl">Inclusão se faz <em>todos os dias</em>.</h2>
+          <button type="button" id="btn-replay" class="dock-btn dock-btn-primary ending-cta">▶ Assistir de novo</button>
+          <p class="credits">
+            Elaborado por Nicoly Benvenutti Bourdot, Manuela Rosin e Wander Luiz Mauro de Souza · Disciplina Culture and Citizenship · Centro Universitário de Brusque (UNIFEBE) · Brusque, SC · Dezembro de 2026.
+          </p>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. ENVIRONMENT & ACCESSIBILITY FLAGS
+         ======================================================================== */
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+      let isMobile = window.innerWidth <= 768;
+
+      /* ========================================================================
+         2. TEXT SPLITTING (COVER LETTERS & WORD-BY-WORD ILLUMINATION)
+         ======================================================================== */
+      const coverTitle = document.querySelector('[data-split-title]');
+      if (coverTitle && !prefersReduced) {
+        let charIdx = 0;
+        const wrapNode = (node) => {
+          if (node.nodeType === 3) {
+            const frag = document.createDocumentFragment();
+            const parts = node.textContent.split(/(\s+)/);
+            parts.forEach((part) => {
+              if (!part) return;
+              if (/^\s+$/.test(part)) {
+                frag.appendChild(document.createTextNode(' '));
+              } else {
+                const wSpan = document.createElement('span');
+                wSpan.className = 'word';
+                for (const ch of part) {
+                  const cSpan = document.createElement('span');
+                  cSpan.className = 'char';
+                  cSpan.textContent = ch;
+                  cSpan.style.animationDelay = (charIdx * 24) + 'ms';
+                  charIdx++;
+                  wSpan.appendChild(cSpan);
+                }
+                frag.appendChild(wSpan);
+              }
+            });
+            return frag;
+          }
+          if (node.nodeType === 1) {
+            const clone = node.cloneNode(false);
+            Array.from(node.childNodes).forEach((child) => clone.appendChild(wrapNode(child)));
+            return clone;
+          }
+          return node.cloneNode(true);
+        };
+        const out = document.createDocumentFragment();
+        Array.from(coverTitle.childNodes).forEach((n) => out.appendChild(wrapNode(n)));
+        coverTitle.innerHTML = '';
+        coverTitle.appendChild(out);
+      }
+
+      const litSentenceEl = document.getElementById('lit-sentence');
+      let litWords = [];
+      if (litSentenceEl) {
+        const accents = new Set(['Direitos', 'humanos', 'liberdades', 'fundamentais', 'todas', 'dignidade']);
+        const words = litSentenceEl.textContent.trim().split(/\s+/);
+        litSentenceEl.innerHTML = words.map((w) => {
+          const clean = w.replace(/[.,]/g, '');
+          const cls = accents.has(clean) ? 'lit-word accent' : 'lit-word';
+          return `<span class="${cls}">${w}</span>`;
+        }).join(' ');
+        litWords = Array.from(litSentenceEl.querySelectorAll('.lit-word'));
+      }
+
+      /* ========================================================================
+         3. SCENE METRICS CACHE & CHAPTER DOTS
+         ======================================================================== */
+      const sceneEls = Array.from(document.querySelectorAll('.scene'));
+      const chapterNav = document.getElementById('chapter-nav');
+      const progressBar = document.getElementById('progress-bar');
+      const proposalsTrack = document.getElementById('proposals-track');
+      const recogniseSteps = Array.from(document.querySelectorAll('#recognise-timeline .step-item'));
+      const revealEls = Array.from(document.querySelectorAll('.reveal'));
+
+      const scenes = sceneEls.map((el, index) => {
+        const tintStr = (el.dataset.tint || '1,0.71,0.54').split(',').map(Number);
+        return {
+          el,
+          index,
+          id: el.id,
+          title: el.dataset.title || `Cena ${index + 1}`,
+          shape: el.dataset.shape || 'sphere',
+          tint: tintStr,
+          ox: parseFloat(el.dataset.ox || '0'),
+          top: 0,
+          height: 0,
+          lastP: -1
+        };
+      });
+
+      // Build right-side chapter dots
+      const chapterButtons = scenes.map((sc) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chapter-dot-btn';
+        btn.setAttribute('aria-label', `Ir para ${sc.title}`);
+        btn.innerHTML = `<span class="chapter-dot-label">${sc.title}</span><span class="chapter-dot-pip" aria-hidden="true"></span>`;
+        btn.addEventListener('click', () => {
+          stopVideoMode();
+          window.scrollTo({ top: sc.top + 2, behavior: prefersReduced ? 'auto' : 'smooth' });
+        });
+        chapterNav.appendChild(btn);
+        return btn;
+      });
+
+      let docMaxScroll = 1;
+      let winH = window.innerHeight;
+      let winW = window.innerWidth;
+      let proposalsMaxTx = 0;
+
+      function cacheMetrics() {
+        winH = window.innerHeight;
+        winW = window.innerWidth;
+        isMobile = winW <= 768;
+        scenes.forEach((sc) => {
+          sc.top = sc.el.offsetTop;
+          sc.height = sc.el.offsetHeight;
+        });
+        docMaxScroll = Math.max(1, document.documentElement.scrollHeight - winH);
+        if (proposalsTrack) {
+          proposalsMaxTx = Math.max(0, proposalsTrack.scrollWidth - winW);
+        }
+      }
+
+      /* ========================================================================
+         4. INTERACTIVE UI: CHECKLIST, GLOSSARY FLIP, CARD GLOW/TILT
+         ======================================================================== */
+      // Checklist SVG Progress Ring
+      const checkInputs = Array.from(document.querySelectorAll('#checklist-items input[type="checkbox"]'));
+      const ringFg = document.getElementById('ring-fg');
+      const ringCount = document.getElementById('ring-count');
+      const ringStatus = document.getElementById('ring-status');
+      const btnResetCheck = document.getElementById('btn-reset-check');
+      const RING_CIRC = 2 * Math.PI * 70;
+
+      function updateChecklist() {
+        const checked = checkInputs.filter((i) => i.checked).length;
+        const total = checkInputs.length;
+        const ratio = checked / total;
+        if (ringFg) ringFg.style.strokeDashoffset = (RING_CIRC * (1 - ratio)).toFixed(2);
+        if (ringCount) ringCount.textContent = `${checked}/${total}`;
+        if (ringStatus) {
+          if (checked === 0) ringStatus.textContent = 'Marque os itens que já fazem parte do seu cotidiano acadêmico.';
+          else if (checked < total) ringStatus.textContent = 'Cada prática marcada fortalece a convivência respeitosa. Continue refletindo no seu ritmo.';
+          else ringStatus.textContent = 'Ótimo ponto de partida para manter a reflexão viva ao longo do semestre.';
+        }
+      }
+      checkInputs.forEach((inp) => inp.addEventListener('change', updateChecklist));
+      if (btnResetCheck) {
+        btnResetCheck.addEventListener('click', () => {
+          checkInputs.forEach((i) => { i.checked = false; });
+          updateChecklist();
+        });
+      }
+
+      // Glossary 3D Flip Cards
+      const flipCards = Array.from(document.querySelectorAll('.flip-card'));
+      flipCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const pressed = card.getAttribute('aria-pressed') === 'true';
+          card.setAttribute('aria-pressed', String(!pressed));
+        });
+      });
+
+      // Mouse-following glow (--mx, --my) & 3D tilt on desktop
+      if (isFinePointer && !prefersReduced) {
+        const cards = Array.from(document.querySelectorAll('.card, .flip-card'));
+        cards.forEach((card) => {
+          card.addEventListener('pointermove', (e) => {
+            const r = card.getBoundingClientRect();
+            const x = ((e.clientX - r.left) / r.width) * 100;
+            const y = ((e.clientY - r.top) / r.height) * 100;
+            card.style.setProperty('--mx', x.toFixed(1) + '%');
+            card.style.setProperty('--my', y.toFixed(1) + '%');
+            if (card.classList.contains('tilt') && card.getAttribute('aria-pressed') !== 'true') {
+              const rx = ((y - 50) / 50) * -6;
+              const ry = ((x - 50) / 50) * 6;
+              card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+            }
+          });
+          card.addEventListener('pointerleave', () => {
+            if (card.classList.contains('tilt') && card.getAttribute('aria-pressed') !== 'true') {
+              card.style.transform = '';
+            }
+          });
+        });
+      }
+
+      /* ========================================================================
+         5. CUSTOM DESKTOP CURSOR & POINTER TRACKING
+         ======================================================================== */
+      const cursorRing = document.getElementById('cursor-ring');
+      const cursorDot = document.getElementById('cursor-dot');
+      const coverTitleWrap = document.getElementById('cover-title-wrap');
+
+      const pointer = {
+        x: winW * 0.5,
+        y: winH * 0.5,
+        nx: 0,
+        ny: 0,
+        rx: winW * 0.5,
+        ry: winH * 0.5,
+        active: false
+      };
+
+      if (isFinePointer && !prefersReduced) {
+        document.body.classList.add('has-custom-cursor');
+        window.addEventListener('pointermove', (e) => {
+          pointer.x = e.clientX;
+          pointer.y = e.clientY;
+          pointer.nx = (e.clientX / winW) * 2 - 1;
+          pointer.ny = -((e.clientY / winH) * 2 - 1);
+          pointer.active = true;
+          if (coverTitleWrap && window.scrollY < winH) {
+            coverTitleWrap.style.transform = `rotateX(${(pointer.ny * 5).toFixed(2)}deg) rotateY(${(pointer.nx * 7).toFixed(2)}deg)`;
+          }
+        }, { passive: true });
+
+        document.addEventListener('pointerover', (e) => {
+          if (e.target.closest('a, button, label, input, .flip-card')) {
+            cursorRing.classList.add('active');
+          }
+        });
+        document.addEventListener('pointerout', (e) => {
+          if (e.target.closest('a, button, label, input, .flip-card')) {
+            cursorRing.classList.remove('active');
+          }
+        });
+      }
+
+      /* ========================================================================
+         6. VIDEO MODE CONTROLS
+         ======================================================================== */
+      const btnVideo = document.getElementById('btn-video');
+      const btnSpeed = document.getElementById('btn-speed');
+      const btnTop = document.getElementById('btn-top');
+      const btnReplay = document.getElementById('btn-replay');
+
+      const speeds = [0.6, 1, 1.5, 2];
+      const speedLabels = ['0,6×', '1×', '1,5×', '2×'];
+      let speedIdx = 1;
+      let videoMode = false;
+      let videoScrollPos = 0;
+
+      function startVideoMode() {
+        if (prefersReduced) return;
+        videoMode = true;
+        videoScrollPos = window.scrollY;
+        btnVideo.textContent = '❚❚ Pausar vídeo';
+        btnVideo.setAttribute('aria-pressed', 'true');
+      }
+
+      function stopVideoMode() {
+        if (!videoMode) return;
+        videoMode = false;
+        btnVideo.textContent = '▶ Assistir como vídeo';
+        btnVideo.setAttribute('aria-pressed', 'false');
+      }
+
+      if (btnVideo) {
+        btnVideo.addEventListener('click', () => {
+          if (videoMode) stopVideoMode();
+          else {
+            if (window.scrollY >= docMaxScroll - 10) window.scrollTo(0, 0);
+            startVideoMode();
+          }
+        });
+      }
+
+      if (btnSpeed) {
+        btnSpeed.addEventListener('click', () => {
+          speedIdx = (speedIdx + 1) % speeds.length;
+          btnSpeed.textContent = speedLabels[speedIdx];
+          btnSpeed.setAttribute('aria-label', `Velocidade do modo vídeo: ${speedLabels[speedIdx]}`);
+        });
+      }
+
+      if (btnTop) {
+        btnTop.addEventListener('click', () => {
+          stopVideoMode();
+          window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+        });
+      }
+
+      if (btnReplay) {
+        btnReplay.addEventListener('click', () => {
+          window.scrollTo(0, 0);
+          if (!prefersReduced) startVideoMode();
+        });
+      }
+
+      // Interrupt Video Mode on manual user navigation
+      window.addEventListener('wheel', stopVideoMode, { passive: true });
+      window.addEventListener('touchstart', stopVideoMode, { passive: true });
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Space', 'Home', 'End'].includes(e.code)) {
+          stopVideoMode();
+        }
+      });
+
+      /* ========================================================================
+         7. RAW WEBGL 3D PARTICLE ENGINE
+         ======================================================================== */
+      const glCanvas = document.getElementById('gl-canvas');
+      let gl = null;
+      let glState = null;
+
+      function createShapes(count) {
+        const shapes = {};
+        const makeArr = () => new Float32Array(count * 3);
+
+        // 1. Sphere (Fibonacci)
+        {
+          const arr = makeArr();
+          const phi = Math.PI * (3 - Math.sqrt(5));
+          for (let i = 0; i < count; i++) {
+            const y = 1 - (i / (count - 1)) * 2;
+            const r = Math.sqrt(Math.max(0, 1 - y * y));
+            const th = phi * i;
+            const rad = 1.65 + (Math.sin(i * 12.9898) * 0.06);
+            arr[i * 3] = Math.cos(th) * r * rad;
+            arr[i * 3 + 1] = y * rad;
+            arr[i * 3 + 2] = Math.sin(th) * r * rad;
+          }
+          shapes.sphere = arr;
+        }
+
+        // 2. People (5 stylized figures, 1 seated with wheelchair wheel)
+        {
+          const arr = makeArr();
+          for (let i = 0; i < count; i++) {
+            const fig = i % 5;
+            const xBase = (fig - 2) * 0.92;
+            const t = Math.random();
+            let x = xBase, y = 0, z = (Math.random() - 0.5) * 0.22;
+
+            if (fig === 3) {
+              // Wheelchair friend
+              if (t < 0.16) {
+                const a = Math.random() * Math.PI * 2;
+                const r = 0.22 * Math.sqrt(Math.random());
+                x = xBase + Math.cos(a) * r;
+                y = 0.72 + Math.sin(a) * r;
+              } else if (t < 0.44) {
+                x = xBase + (Math.random() - 0.5) * 0.34;
+                y = 0.05 + Math.random() * 0.48;
+              } else if (t < 0.78) {
+                // Big wheelchair wheel
+                const a = Math.random() * Math.PI * 2;
+                const r = 0.52 + (Math.random() - 0.5) * 0.06;
+                x = xBase - 0.06 + Math.cos(a) * r;
+                y = -0.35 + Math.sin(a) * r;
+                z += 0.12;
+              } else {
+                // Seat & footrest
+                x = xBase + Math.random() * 0.58;
+                y = -0.15 - Math.random() * 0.35;
+              }
+            } else {
+              // Standing figure
+              if (t < 0.18) {
+                const a = Math.random() * Math.PI * 2;
+                const r = 0.22 * Math.sqrt(Math.random());
+                x = xBase + Math.cos(a) * r;
+                y = 1.05 + Math.sin(a) * r;
+              } else if (t < 0.56) {
+                x = xBase + (Math.random() - 0.5) * 0.36;
+                y = 0.1 + Math.random() * 0.72;
+              } else if (t < 0.74) {
+                const side = Math.random() < 0.5 ? -1 : 1;
+                x = xBase + side * (0.18 + Math.random() * 0.24);
+                y = 0.25 + Math.random() * 0.52;
+              } else {
+                const side = Math.random() < 0.5 ? -1 : 1;
+                x = xBase + side * (0.09 + Math.random() * 0.08);
+                y = -0.88 + Math.random() * 0.98;
+              }
+            }
+            arr[i * 3] = x;
+            arr[i * 3 + 1] = y;
+            arr[i * 3 + 2] = z;
+          }
+          shapes.people = arr;
+        }
+
+        // 3. Three interlinked rings
+        {
+          const arr = makeArr();
+          const offsets = [
+            { ox: -0.75, oy: 0.35, rx: 0.35, ry: 0.2 },
+            { ox: 0.75, oy: 0.35, rx: -0.35, ry: -0.2 },
+            { ox: 0.0, oy: -0.58, rx: 0.8, ry: 0.0 }
+          ];
+          for (let i = 0; i < count; i++) {
+            const ring = offsets[i % 3];
+            const a = Math.random() * Math.PI * 2;
+            const tube = (Math.random() - 0.5) * 0.14;
+            const R = 1.05 + tube;
+            let px = Math.cos(a) * R;
+            let py = Math.sin(a) * R;
+            let pz = (Math.random() - 0.5) * 0.14;
+            // Tilt
+            const cy = Math.cos(ring.rx), sy = Math.sin(ring.rx);
+            const y1 = py * cy - pz * sy;
+            const z1 = py * sy + pz * cy;
+            arr[i * 3] = px + ring.ox;
+            arr[i * 3 + 1] = y1 + ring.oy;
+            arr[i * 3 + 2] = z1;
+          }
+          shapes.rings = arr;
+        }
+
+        // 4. Wavy plane grid
+        {
+          const arr = makeArr();
+          const side = Math.ceil(Math.sqrt(count));
+          for (let i = 0; i < count; i++) {
+            const gx = (i % side) / (side - 1) * 2 - 1;
+            const gz = Math.floor(i / side) / (side - 1) * 2 - 1;
+            const x = gx * 2.7;
+            const z = gz * 2.4;
+            const y = Math.sin(x * 1.6) * 0.35 + Math.cos(z * 1.5) * 0.32 - 0.25;
+            arr[i * 3] = x;
+            arr[i * 3 + 1] = y;
+            arr[i * 3 + 2] = z;
+          }
+          shapes.plane = arr;
+        }
+
+        // 5. Torus
+        {
+          const arr = makeArr();
+          const R = 1.38, r = 0.54;
+          for (let i = 0; i < count; i++) {
+            const u = Math.random() * Math.PI * 2;
+            const v = Math.random() * Math.PI * 2;
+            arr[i * 3] = (R + r * Math.cos(v)) * Math.cos(u);
+            arr[i * 3 + 1] = (R + r * Math.cos(v)) * Math.sin(u);
+            arr[i * 3 + 2] = r * Math.sin(v);
+          }
+          shapes.torus = arr;
+        }
+
+        // 6. Double helix with rungs
+        {
+          const arr = makeArr();
+          for (let i = 0; i < count; i++) {
+            const t = (i / count) * Math.PI * 5 - Math.PI * 2.5;
+            const y = (i / count) * 3.6 - 1.8;
+            if (i % 7 === 0) {
+              // Rung
+              const frac = Math.random() * 2 - 1;
+              arr[i * 3] = Math.cos(t) * 0.95 * frac;
+              arr[i * 3 + 1] = y;
+              arr[i * 3 + 2] = Math.sin(t) * 0.95 * frac;
+            } else {
+              const strand = (i % 2 === 0) ? 0 : Math.PI;
+              const jitter = (Math.random() - 0.5) * 0.12;
+              arr[i * 3] = Math.cos(t + strand) * (0.95 + jitter);
+              arr[i * 3 + 1] = y + (Math.random() - 0.5) * 0.08;
+              arr[i * 3 + 2] = Math.sin(t + strand) * (0.95 + jitter);
+            }
+          }
+          shapes.helix = arr;
+        }
+
+        // 7. Burst cloud
+        {
+          const arr = makeArr();
+          for (let i = 0; i < count; i++) {
+            const u = Math.random() * 2 - 1;
+            const th = Math.random() * Math.PI * 2;
+            const s = Math.sqrt(1 - u * u);
+            const rad = Math.pow(Math.random(), 0.45) * 2.5;
+            arr[i * 3] = s * Math.cos(th) * rad;
+            arr[i * 3 + 1] = u * rad;
+            arr[i * 3 + 2] = s * Math.sin(th) * rad;
+          }
+          shapes.burst = arr;
+        }
+
+        // 8. Thin ring
+        {
+          const arr = makeArr();
+          for (let i = 0; i < count; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const rad = 1.75 + (Math.random() - 0.5) * 0.12;
+            const px = Math.cos(a) * rad;
+            const pz = Math.sin(a) * rad;
+            const py = (Math.random() - 0.5) * 0.08 + px * 0.25;
+            arr[i * 3] = px;
+            arr[i * 3 + 1] = py;
+            arr[i * 3 + 2] = pz;
+          }
+          shapes.ring = arr;
+        }
+
+        return shapes;
+      }
+
+      function initWebGL() {
+        if (prefersReduced || !glCanvas) return;
+        try {
+          gl = glCanvas.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
+        } catch (err) {
+          gl = null;
+        }
+        if (!gl) return;
+
+        const count = isMobile ? 3500 : 6500;
+        const shapes = createShapes(count);
+
+        const vsSource = `
+          precision mediump float;
+          attribute vec3 a;
+          attribute vec3 b;
+          attribute float c;
+          attribute float d;
+          uniform float u;
+          uniform float uTime;
+          uniform float uRotY;
+          uniform float uRotX;
+          uniform float uExpand;
+          uniform float uOx;
+          uniform float uAspect;
+          uniform vec2 uMouse;
+          uniform vec2 uShockPos;
+          uniform float uShockTime;
+          uniform float uDpr;
+          varying float vSeed;
+          varying float vDepth;
+
+          void main() {
+            float m = smoothstep(d, d + 0.75, u);
+            vec3 pos = mix(a, b, m);
+
+            // Gentle noise wobble
+            pos.x += sin(uTime * 0.9 + c * 14.0 + pos.y * 1.4) * 0.045;
+            pos.y += cos(uTime * 0.8 + c * 11.0 + pos.x * 1.4) * 0.045;
+            pos.z += sin(uTime * 0.7 + c * 17.0) * 0.045;
+
+            // Fast scroll radial expansion
+            pos *= (1.0 + uExpand);
+
+            // Rotate Y then X
+            float cy = cos(uRotY), sy = sin(uRotY);
+            pos = vec3(pos.x * cy + pos.z * sy, pos.y, -pos.x * sy + pos.z * cy);
+            float cx = cos(uRotX), sx = sin(uRotX);
+            pos = vec3(pos.x, pos.y * cx - pos.z * sx, pos.y * sx + pos.z * cx);
+
+            // Horizontal offset per scene
+            pos.x += uOx * 2.1;
+
+            // Perspective projection
+            float zCam = pos.z + 5.2;
+            float invZ = 1.0 / max(1.2, zCam);
+            vec2 ndc = vec2(pos.x * invZ * 1.75 / uAspect, pos.y * invZ * 1.75);
+
+            // Mouse cursor repulsion
+            vec2 dm = ndc - uMouse;
+            dm.x *= uAspect;
+            float distM = length(dm);
+            if (distM < 0.36 && distM > 0.0001) {
+              float push = (1.0 - distM / 0.36) * 0.14;
+              ndc += normalize(dm) * push / vec2(uAspect, 1.0);
+            }
+
+            // Click shockwave
+            if (uShockTime < 1.6) {
+              vec2 ds = ndc - uShockPos;
+              ds.x *= uAspect;
+              float distS = length(ds);
+              float waveR = uShockTime * 1.45;
+              float band = exp(-pow((distS - waveR) * 11.0, 2.0)) * (1.0 - uShockTime / 1.6);
+              if (distS > 0.0001) {
+                ndc += normalize(ds) * band * 0.16 / vec2(uAspect, 1.0);
+              }
+            }
+
+            gl_Position = vec4(ndc, 0.0, 1.0);
+            gl_PointSize = clamp((13.5 * invZ) * uDpr, 1.8, 10.0);
+            vSeed = c;
+            vDepth = clamp(invZ * 3.8, 0.22, 1.0);
+          }
+        `;
+
+        const fsSource = `
+          precision mediump float;
+          uniform vec3 uTint;
+          varying float vSeed;
+          varying float vDepth;
+          void main() {
+            vec2 uv = gl_PointCoord - 0.5;
+            float r2 = dot(uv, uv);
+            if (r2 > 0.25) discard;
+            float alpha = smoothstep(0.25, 0.01, r2) * vDepth * 0.78;
+            vec3 blueCol = vec3(0.435, 0.525, 1.0);
+            vec3 warmWhite = vec3(1.0, 0.96, 0.92);
+            vec3 col = vSeed < 0.55
+              ? mix(blueCol, uTint, vSeed / 0.55)
+              : mix(uTint, warmWhite, (vSeed - 0.55) / 0.45);
+            gl_FragColor = vec4(col, alpha);
+          }
+        `;
+
+        const compile = (type, src) => {
+          const sh = gl.createShader(type);
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          return sh;
+        };
+        const prog = gl.createProgram();
+        gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSource));
+        gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSource));
+        gl.linkProgram(prog);
+        gl.useProgram(prog);
+
+        const posA = new Float32Array(shapes.sphere);
+        const posB = new Float32Array(shapes.sphere);
+        const seeds = new Float32Array(count);
+        const delays = new Float32Array(count);
+        for (let i = 0; i < count; i++) {
+          seeds[i] = Math.random();
+          delays[i] = Math.random() * 0.45;
+        }
+
+        const makeBuf = (data, name, size) => {
+          const buf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+          const loc = gl.getAttribLocation(prog, name);
+          gl.enableVertexAttribArray(loc);
+          gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+          return buf;
+        };
+
+        const bufA = makeBuf(posA, 'a', 3);
+        const bufB = makeBuf(posB, 'b', 3);
+        makeBuf(seeds, 'c', 1);
+        makeBuf(delays, 'd', 1);
+
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+        gl.clearColor(0, 0, 0, 1);
+
+        glState = {
+          count,
+          shapes,
+          posA,
+          posB,
+          delays,
+          bufA,
+          bufB,
+          currentShape: 'sphere',
+          morphU: 1.2,
+          rotY: 0,
+          rotX: 0,
+          tint: [1.0, 0.71, 0.54],
+          targetTint: [1.0, 0.71, 0.54],
+          ox: 0,
+          targetOx: 0,
+          shockPos: [0, 0],
+          shockTime: 9.9,
+          dpr: 1,
+          locs: {
+            u: gl.getUniformLocation(prog, 'u'),
+            uTime: gl.getUniformLocation(prog, 'uTime'),
+            uRotY: gl.getUniformLocation(prog, 'uRotY'),
+            uRotX: gl.getUniformLocation(prog, 'uRotX'),
+            uExpand: gl.getUniformLocation(prog, 'uExpand'),
+            uOx: gl.getUniformLocation(prog, 'uOx'),
+            uAspect: gl.getUniformLocation(prog, 'uAspect'),
+            uMouse: gl.getUniformLocation(prog, 'uMouse'),
+            uShockPos: gl.getUniformLocation(prog, 'uShockPos'),
+            uShockTime: gl.getUniformLocation(prog, 'uShockTime'),
+            uDpr: gl.getUniformLocation(prog, 'uDpr'),
+            uTint: gl.getUniformLocation(prog, 'uTint')
+          }
+        };
+
+        // Background click shockwave
+        window.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button, a, label, input')) return;
+          glState.shockPos[0] = (e.clientX / winW) * 2 - 1;
+          glState.shockPos[1] = -((e.clientY / winH) * 2 - 1);
+          glState.shockTime = 0;
+        });
+      }
+
+      function morphToShape(name) {
+        if (!glState || !glState.shapes[name] || glState.currentShape === name) return;
+        const { count, posA, posB, delays, morphU, bufA, bufB, shapes } = glState;
+        const smooth = (edge0, edge1, x) => {
+          const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+          return t * t * (3 - 2 * t);
+        };
+        for (let i = 0; i < count; i++) {
+          const m = smooth(delays[i], delays[i] + 0.75, morphU);
+          const i3 = i * 3;
+          posA[i3] = posA[i3] + (posB[i3] - posA[i3]) * m;
+          posA[i3 + 1] = posA[i3 + 1] + (posB[i3 + 1] - posA[i3 + 1]) * m;
+          posA[i3 + 2] = posA[i3 + 2] + (posB[i3 + 2] - posA[i3 + 2]) * m;
+        }
+        posB.set(shapes[name]);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bufA);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, posA);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bufB);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, posB);
+        glState.morphU = 0;
+        glState.currentShape = name;
+      }
+
+      /* ========================================================================
+         8. 2D STICK-FIGURE CHARACTER ENGINE (FORWARD KINEMATICS)
+         ======================================================================== */
+      const charCanvas = document.getElementById('char-canvas');
+      const charCtx = charCanvas ? charCanvas.getContext('2d') : null;
+      const speechEl = document.getElementById('speech-bubble');
+      const CHAR_H = 300;
+      const GROUND_Y = 258;
+
+      const POSES = {
+        idle:  { torso: 0, lua: 0.25, lfa: 0.2, rua: -0.25, rfa: -0.2, lt: 0.14, ls: 0.05, rt: -0.14, rs: -0.05, bob: 0 },
+        wave:  { torso: -0.06, lua: 0.3, lfa: 0.25, rua: -2.45, rfa: -0.65, lt: 0.12, ls: 0.04, rt: -0.12, rs: -0.04, bob: 0 },
+        read:  { torso: 0.14, lua: 0.75, lfa: -0.95, rua: 0.65, rfa: -0.85, lt: 0.12, ls: 0.04, rt: -0.12, rs: -0.04, bob: 0 },
+        point: { torso: -0.08, lua: 0.3, lfa: 0.2, rua: -2.65, rfa: -0.15, lt: 0.16, ls: 0.05, rt: -0.16, rs: -0.05, bob: 0 },
+        push:  { torso: 0.42, lua: 1.05, lfa: 0.15, rua: 1.15, rfa: 0.15, lt: 0.45, ls: 0.3, rt: -0.35, rs: 0.35, bob: 4 },
+        kneel: { torso: 0.28, lua: 0.65, lfa: -0.35, rua: 0.85, rfa: -0.2, lt: 1.2, ls: 1.25, rt: -0.75, rs: 1.4, bob: 24 },
+        sit:   { torso: 0.18, lua: 0.45, lfa: -0.7, rua: 0.35, rfa: -0.6, lt: 1.35, ls: 1.1, rt: 1.2, rs: 1.15, bob: 26 },
+        write: { torso: 0.16, lua: 0.75, lfa: -0.95, rua: 0.95, rfa: -1.1, lt: 0.12, ls: 0.05, rt: -0.12, rs: -0.05, bob: 0 },
+        jump:  { torso: -0.08, lua: -2.3, lfa: -0.5, rua: -2.4, rfa: -0.5, lt: 0.85, ls: 1.1, rt: -0.55, rs: 1.15, bob: -34 }
+      };
+
+      const mainChar = {
+        x: 160,
+        targetX: 160,
+        facing: 1,
+        vy: 0,
+        jumpY: 0,
+        gait: 0,
+        pose: Object.assign({}, POSES.idle)
+      };
+
+      const dust = [];
+      const confetti = [];
+      let speechTimer = 0;
+
+      function showSpeech(text) {
+        if (!speechEl || prefersReduced) return;
+        if (!text) {
+          speechEl.classList.remove('visible');
+          speechTimer = 0;
+          return;
+        }
+        speechEl.textContent = text;
+        speechEl.classList.add('visible');
+        speechTimer = 4.5;
+      }
+
+      function strokeLimb(ctx, x1, y1, x2, y2, color) {
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = 0.24;
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      function drawStickFigure(ctx, x, y, facing, pose, color, scale = 1) {
+        const s = scale;
+        const hipX = x;
+        const hipY = y - 54 * s + (pose.bob || 0) * s;
+        const torsoLen = 36 * s;
+        const shoulderX = hipX + Math.sin(pose.torso) * torsoLen * facing;
+        const shoulderY = hipY - Math.cos(pose.torso) * torsoLen;
+
+        const limb = (ox, oy, a1, l1, a2, l2) => {
+          const jx = ox + Math.sin(a1) * l1 * facing;
+          const jy = oy + Math.cos(a1) * l1;
+          const ex = jx + Math.sin(a1 + a2) * l2 * facing;
+          const ey = jy + Math.cos(a1 + a2) * l2;
+          strokeLimb(ctx, ox, oy, jx, jy, color);
+          strokeLimb(ctx, jx, jy, ex, ey, color);
+          return { ex, ey };
+        };
+
+        // Legs
+        limb(hipX, hipY, pose.lt, 27 * s, pose.ls, 27 * s);
+        limb(hipX, hipY, pose.rt, 27 * s, pose.rs, 27 * s);
+        // Torso
+        strokeLimb(ctx, hipX, hipY, shoulderX, shoulderY, color);
+        // Arms
+        const lHand = limb(shoulderX, shoulderY, pose.lua, 21 * s, pose.lfa, 19 * s);
+        const rHand = limb(shoulderX, shoulderY, pose.rua, 21 * s, pose.rfa, 19 * s);
+
+        // Head: black circle with coloured outline
+        const headX = shoulderX + Math.sin(pose.torso) * 14 * s * facing;
+        const headY = shoulderY - Math.cos(pose.torso) * 14 * s;
+        ctx.beginPath();
+        ctx.arc(headX, headY, 10.5 * s, 0, Math.PI * 2);
+        ctx.fillStyle = '#000000';
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        return { hipX, hipY, shoulderX, shoulderY, headX, headY, lHand, rHand };
+      }
+
+      function drawWheelchairFriend(ctx, x, y, facing, wheelAngle, waveT, color = '#ffd9b8') {
+        const pose = {
+          torso: 0.05,
+          lua: 0.65, lfa: -0.45,
+          rua: waveT > 0 ? -2.35 + Math.sin(waveT * 8) * 0.35 : 0.6,
+          rfa: waveT > 0 ? -0.55 : -0.4,
+          lt: 1.45, ls: -1.35,
+          rt: 1.35, rs: -1.3,
+          bob: 14
+        };
+        drawStickFigure(ctx, x, y, facing, pose, color, 0.96);
+
+        // Wheelchair frame & spinning spoked wheel
+        const wx = x - 4 * facing;
+        const wy = y - 22;
+        const r = 21;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(wx, wy, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        for (let k = 0; k < 6; k++) {
+          const a = wheelAngle + (k * Math.PI) / 3;
+          ctx.beginPath();
+          ctx.moveTo(wx, wy);
+          ctx.lineTo(wx + Math.cos(a) * r, wy + Math.sin(a) * r);
+          ctx.stroke();
+        }
+        // Small front caster wheel
+        ctx.beginPath();
+        ctx.arc(x + 22 * facing, y - 6, 6, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      const SCENE_SPEECH = [
+        'Oi! Bora conhecer o guia? Clica no fundo!',
+        '',
+        '',
+        'Livres e iguais!',
+        '',
+        'Um direito puxa o outro.',
+        '',
+        'Justo é remover barreiras!',
+        '',
+        '',
+        '',
+        'Tô aqui pra te ouvir.',
+        '',
+        '',
+        'Inclusão todos os dias!'
+      ];
+
+      function updateAndDrawCharacters(dt, t, activeSceneIdx, activeP) {
+        if (!charCtx || prefersReduced) return;
+        charCtx.clearRect(0, 0, winW, CHAR_H);
+
+        // Determine targetX per scene
+        const pad = Math.min(130, winW * 0.14);
+        let targetX = pad;
+        if (activeSceneIdx === 0) targetX = winW * 0.18;
+        else if (activeSceneIdx === 1) targetX = pad + activeP * (winW - pad * 2);
+        else if (activeSceneIdx === 2) targetX = winW * 0.82;
+        else if (activeSceneIdx === 3) targetX = winW * 0.22;
+        else if (activeSceneIdx === 4) targetX = winW * 0.84;
+        else if (activeSceneIdx === 5) targetX = winW * 0.18;
+        else if (activeSceneIdx === 6) targetX = pad + 40 + activeP * (winW - pad * 2 - 140);
+        else if (activeSceneIdx === 7) targetX = winW * 0.34;
+        else if (activeSceneIdx === 8) targetX = pad + activeP * (winW - pad * 2 - 70);
+        else if (activeSceneIdx === 9) targetX = winW * 0.5;
+        else if (activeSceneIdx === 10) targetX = pad + activeP * (winW - pad * 2 - 60);
+        else if (activeSceneIdx === 11) targetX = winW * 0.78;
+        else if (activeSceneIdx === 12) targetX = winW * 0.82;
+        else if (activeSceneIdx === 13) targetX = winW * 0.18;
+        else if (activeSceneIdx === 14) targetX = winW * 0.5;
+
+        mainChar.targetX = targetX;
+        const dx = mainChar.targetX - mainChar.x;
+        const dist = Math.abs(dx);
+
+        // Trigger tucked-leg jump if target is far away
+        if (dist > 260 && mainChar.jumpY === 0 && mainChar.vy === 0) {
+          mainChar.vy = -340;
+        }
+        if (mainChar.jumpY < 0 || mainChar.vy !== 0) {
+          mainChar.jumpY += mainChar.vy * dt;
+          mainChar.vy += 980 * dt;
+          if (mainChar.jumpY >= 0) {
+            mainChar.jumpY = 0;
+            mainChar.vy = 0;
+          }
+        }
+
+        const isMoving = dist > 6;
+        const isRunning = dist > 140;
+        if (isMoving) {
+          const speed = isRunning ? 360 : 175;
+          const step = Math.sign(dx) * Math.min(dist, speed * dt);
+          mainChar.x += step;
+          mainChar.facing = Math.sign(dx);
+          mainChar.gait += dt * (isRunning ? 13 : 8.5);
+          if (isRunning && Math.random() < 0.35) {
+            dust.push({ x: mainChar.x - mainChar.facing * 12, y: GROUND_Y - 4, vx: -mainChar.facing * (30 + Math.random() * 40), vy: -15 - Math.random() * 25, life: 0.45 });
+          }
+        }
+
+        // Compute desired pose
+        let goal = Object.assign({}, POSES.idle);
+        if (mainChar.jumpY < -4) {
+          goal = Object.assign({}, POSES.jump);
+        } else if (isMoving) {
+          const s = Math.sin(mainChar.gait);
+          const c = Math.cos(mainChar.gait);
+          goal = {
+            torso: isRunning ? 0.24 : 0.08,
+            lua: -s * 0.7, lfa: -0.35,
+            rua: s * 0.7, rfa: -0.35,
+            lt: s * 0.72, ls: Math.max(0, -c) * 0.75,
+            rt: -s * 0.72, rs: Math.max(0, c) * 0.75,
+            bob: Math.abs(c) * -5
+          };
+        } else {
+          if (activeSceneIdx === 0) {
+            goal = Object.assign({}, POSES.wave, { rua: -2.45 + Math.sin(t * 7) * 0.38 });
+          } else if (activeSceneIdx === 2) {
+            goal = Object.assign({}, POSES.read);
+          } else if (activeSceneIdx === 3 || activeSceneIdx === 7) {
+            goal = Object.assign({}, POSES.point);
+          } else if (activeSceneIdx === 4) {
+            goal = {
+              torso: Math.sin(t * 5) * 0.16,
+              lua: -1.7 + Math.sin(t * 5) * 0.5, lfa: -0.5,
+              rua: -1.7 - Math.sin(t * 5) * 0.5, rfa: -0.5,
+              lt: Math.sin(t * 5) * 0.35, ls: 0.2,
+              rt: -Math.sin(t * 5) * 0.35, rs: 0.2,
+              bob: Math.abs(Math.sin(t * 5)) * -8
+            };
+          } else if (activeSceneIdx === 5) {
+            goal = {
+              torso: 0, lua: -1.1 + Math.sin(t * 6) * 0.25, lfa: -0.8,
+              rua: -1.1 - Math.sin(t * 6) * 0.25, rfa: -0.8,
+              lt: 0.14, ls: 0.05, rt: -0.14, rs: -0.05, bob: 0
+            };
+          } else if (activeSceneIdx === 9 || activeSceneIdx === 14) {
+            const j = Math.abs(Math.sin(t * 4.5));
+            goal = Object.assign({}, POSES.jump, { bob: -j * 36 });
+          } else if (activeSceneIdx === 10) {
+            goal = Object.assign({}, POSES.push);
+          } else if (activeSceneIdx === 11) {
+            goal = Object.assign({}, POSES.kneel);
+          } else if (activeSceneIdx === 12) {
+            goal = Object.assign({}, POSES.write, { rfa: -1.1 + Math.sin(t * 10) * 0.22 });
+          } else if (activeSceneIdx === 13) {
+            goal = Object.assign({}, POSES.read, { rua: -1.25, rfa: -0.45 });
+          }
+        }
+
+        // Interpolate joint angles smoothly
+        const lerpK = Math.min(1, dt * 11);
+        for (const k in goal) {
+          mainChar.pose[k] += (goal[k] - mainChar.pose[k]) * lerpK;
+        }
+
+        // Draw dust particles
+        for (let i = dust.length - 1; i >= 0; i--) {
+          const p = dust[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          if (p.life <= 0) { dust.splice(i, 1); continue; }
+          charCtx.fillStyle = `rgba(255,217,184,${(p.life * 1.4).toFixed(2)})`;
+          charCtx.beginPath();
+          charCtx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+          charCtx.fill();
+        }
+
+        // Scene-specific props & friends
+        if (activeSceneIdx === 6) {
+          // Equality: 3 coloured friends walking together
+          const cols = ['#ffb48a', '#6f86ff', '#7ee0c3'];
+          cols.forEach((col, i) => {
+            const fx = mainChar.x - (i + 1) * 46 * mainChar.facing;
+            drawStickFigure(charCtx, fx, GROUND_Y, mainChar.facing, mainChar.pose, col, 0.94);
+          });
+        }
+
+        if (activeSceneIdx === 7) {
+          // Fair treatment: glowing ramp + waving wheelchair friend
+          const rampX = winW * 0.55;
+          charCtx.strokeStyle = '#7ee0c3';
+          charCtx.lineWidth = 3;
+          charCtx.beginPath();
+          charCtx.moveTo(rampX - 70, GROUND_Y);
+          charCtx.lineTo(rampX + 70, GROUND_Y);
+          charCtx.lineTo(rampX + 70, GROUND_Y - 34);
+          charCtx.closePath();
+          charCtx.fillStyle = 'rgba(126, 224, 195, 0.16)';
+          charCtx.fill();
+          charCtx.stroke();
+          drawWheelchairFriend(charCtx, rampX + 18, GROUND_Y - 12, -1, t * 2, t);
+        }
+
+        if (activeSceneIdx === 8) {
+          // Inclusion: walks beside wheelchair friend
+          drawWheelchairFriend(charCtx, mainChar.x + 56, GROUND_Y, mainChar.facing, mainChar.gait * 0.8, 0);
+        }
+
+        if (activeSceneIdx === 11) {
+          // Recognise: sad seated friend
+          drawStickFigure(charCtx, mainChar.x - 52, GROUND_Y, 1, POSES.sit, '#ff8fa8', 0.94);
+        }
+
+        if (activeSceneIdx === 14) {
+          // Ending: all 5 characters celebrate + confetti
+          const cols = ['#ffb48a', '#6f86ff', '#7ee0c3', '#ff8fa8'];
+          const offsets = [-130, -68, 68, 130];
+          cols.forEach((col, i) => {
+            const j = Math.abs(Math.sin(t * 4.5 + i * 0.7));
+            const p = Object.assign({}, POSES.jump, { bob: -j * 32 });
+            if (i === 3) drawWheelchairFriend(charCtx, mainChar.x + offsets[i], GROUND_Y, -1, t * 3, t, '#ffd9b8');
+            else drawStickFigure(charCtx, mainChar.x + offsets[i], GROUND_Y, i < 2 ? 1 : -1, p, col, 0.94);
+          });
+          if (confetti.length < 48) {
+            confetti.push({
+              x: Math.random() * winW,
+              y: -10,
+              vy: 55 + Math.random() * 65,
+              vx: (Math.random() - 0.5) * 40,
+              col: ['#ffb48a', '#6f86ff', '#7ee0c3', '#ff8fa8', '#ffd9b8'][Math.floor(Math.random() * 5)],
+              rot: Math.random() * 6
+            });
+          }
+          for (let i = confetti.length - 1; i >= 0; i--) {
+            const c = confetti[i];
+            c.x += c.vx * dt;
+            c.y += c.vy * dt;
+            c.rot += dt * 4;
+            if (c.y > CHAR_H) { confetti.splice(i, 1); continue; }
+            charCtx.save();
+            charCtx.translate(c.x, c.y);
+            charCtx.rotate(c.rot);
+            charCtx.fillStyle = c.col;
+            charCtx.fillRect(-4, -2.5, 8, 5);
+            charCtx.restore();
+          }
+        }
+
+        // Draw main white character
+        const joints = drawStickFigure(charCtx, mainChar.x, GROUND_Y + mainChar.jumpY, mainChar.facing, mainChar.pose, '#ffffff', 1);
+
+        // Main character held props
+        if (activeSceneIdx === 2 && !isMoving) {
+          // Open book
+          charCtx.strokeStyle = '#ffd9b8';
+          charCtx.lineWidth = 2.2;
+          const bx = joints.rHand.ex, by = joints.rHand.ey;
+          charCtx.beginPath();
+          charCtx.moveTo(bx - 12, by - 4);
+          charCtx.lineTo(bx, by);
+          charCtx.lineTo(bx + 12, by - 4);
+          charCtx.stroke();
+        } else if (activeSceneIdx === 5 && !isMoving) {
+          // Juggling 3 coloured rings
+          const rCols = ['#6f86ff', '#ffb48a', '#7ee0c3'];
+          rCols.forEach((col, i) => {
+            const a = t * 4.2 + (i * Math.PI * 2) / 3;
+            const rx = mainChar.x + Math.cos(a) * 30;
+            const ry = joints.headY - 38 + Math.sin(a) * 18;
+            charCtx.strokeStyle = col;
+            charCtx.lineWidth = 2.6;
+            charCtx.beginPath();
+            charCtx.arc(rx, ry, 8, 0, Math.PI * 2);
+            charCtx.stroke();
+          });
+        } else if (activeSceneIdx === 10) {
+          // Pushing numbered crate 1 -> 4
+          const boxNum = Math.min(4, Math.max(1, Math.floor(activeP * 4) + 1));
+          const bx = mainChar.x + mainChar.facing * 38;
+          const by = GROUND_Y - 46;
+          charCtx.fillStyle = 'rgba(20, 20, 32, 0.92)';
+          charCtx.strokeStyle = '#ffb48a';
+          charCtx.lineWidth = 2.5;
+          charCtx.fillRect(bx - 22, by, 44, 44);
+          charCtx.strokeRect(bx - 22, by, 44, 44);
+          charCtx.fillStyle = '#ffffff';
+          charCtx.font = '700 20px "Space Grotesk", sans-serif';
+          charCtx.textAlign = 'center';
+          charCtx.fillText(String(boxNum), bx, by + 29);
+        } else if (activeSceneIdx === 12 && !isMoving) {
+          // Glowing green checkmark drawing itself in the air
+          const prog = (t * 0.7) % 1;
+          const cx = mainChar.x - 42, cy = joints.headY - 26;
+          charCtx.strokeStyle = '#7ee0c3';
+          charCtx.lineWidth = 3.5;
+          charCtx.lineCap = 'round';
+          charCtx.beginPath();
+          charCtx.moveTo(cx - 12, cy);
+          if (prog < 0.45) {
+            const f = prog / 0.45;
+            charCtx.lineTo(cx - 12 + 9 * f, cy + 10 * f);
+          } else {
+            const f = (prog - 0.45) / 0.55;
+            charCtx.lineTo(cx - 3, cy + 10);
+            charCtx.lineTo(cx - 3 + 18 * f, cy + 10 - 20 * f);
+          }
+          charCtx.stroke();
+        } else if (activeSceneIdx === 13 && !isMoving) {
+          // Flipping glowing card in hand
+          const w = Math.max(2, Math.abs(Math.cos(t * 3.5)) * 20);
+          charCtx.fillStyle = 'rgba(255, 180, 138, 0.25)';
+          charCtx.strokeStyle = '#ffb48a';
+          charCtx.lineWidth = 2;
+          charCtx.fillRect(joints.rHand.ex - w * 0.5, joints.rHand.ey - 16, w, 24);
+          charCtx.strokeRect(joints.rHand.ex - w * 0.5, joints.rHand.ey - 16, w, 24);
+        }
+
+        // Position speech bubble above main character
+        if (speechTimer > 0) {
+          speechTimer -= dt;
+          const clampedX = Math.max(110, Math.min(winW - 110, mainChar.x));
+          speechEl.style.left = clampedX.toFixed(0) + 'px';
+          if (speechTimer <= 0) speechEl.classList.remove('visible');
+        }
+      }
+
+      /* ========================================================================
+         9. RESIZE HANDLER
+         ======================================================================== */
+      function handleResize() {
+        cacheMetrics();
+        const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 1.25);
+        if (gl && glState) {
+          glState.dpr = dpr;
+          glCanvas.width = Math.floor(winW * dpr);
+          glCanvas.height = Math.floor(winH * dpr);
+          gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+        }
+        if (charCanvas && charCtx) {
+          charCanvas.width = Math.floor(winW * dpr);
+          charCanvas.height = Math.floor(CHAR_H * dpr);
+          charCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
+
+      /* ========================================================================
+         10. SINGLE UNIFIED requestAnimationFrame LOOP
+         ======================================================================== */
+      let lastTime = performance.now();
+      let lastScrollY = window.scrollY;
+      let scrollVel = 0;
+      let activeSceneIdx = -1;
+      let rafId = null;
+
+      function tick(now) {
+        if (document.hidden) {
+          rafId = null;
+          return;
+        }
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        const t = now * 0.001;
+
+        // 1. Video Mode auto-scroll
+        if (videoMode) {
+          const boost = activeSceneIdx === 10 ? 1.3 : 1.0;
+          videoScrollPos += 0.24 * winH * speeds[speedIdx] * boost * dt;
+          if (videoScrollPos >= docMaxScroll) {
+            videoScrollPos = docMaxScroll;
+            window.scrollTo(0, videoScrollPos);
+            stopVideoMode();
+          } else {
+            window.scrollTo(0, videoScrollPos);
+          }
+        }
+
+        // 2. Scroll progress & velocity
+        const sy = window.scrollY;
+        const rawVel = (sy - lastScrollY) / Math.max(dt, 0.008);
+        scrollVel += (rawVel - scrollVel) * Math.min(1, dt * 8);
+        lastScrollY = sy;
+
+        const totalP = Math.max(0, Math.min(1, sy / docMaxScroll));
+        if (progressBar) {
+          progressBar.style.transform = `scaleX(${totalP.toFixed(4)})`;
+        }
+
+        // 3. Update only scenes near viewport & find active scene
+        const midY = sy + winH * 0.45;
+        let currentIdx = 0;
+        let currentP = 0;
+
+        for (let i = 0; i < scenes.length; i++) {
+          const sc = scenes[i];
+          if (midY >= sc.top) currentIdx = i;
+
+          if (!prefersReduced && sy + winH * 1.4 >= sc.top && sy - winH * 0.4 <= sc.top + sc.height) {
+            const span = Math.max(1, sc.height - winH);
+            const p = Math.max(0, Math.min(1, (sy - sc.top) / span));
+            const rounded = Math.round(p * 1000) / 1000;
+
+            if (rounded !== sc.lastP) {
+              sc.lastP = rounded;
+              sc.el.style.setProperty('--p', rounded);
+
+              // Scene-specific scroll updates
+              if (i === 2 && litWords.length) {
+                const countOn = Math.floor(p * (litWords.length + 1));
+                for (let w = 0; w < litWords.length; w++) {
+                  litWords[w].classList.toggle('on', w < countOn);
+                }
+              } else if (i === 10 && proposalsTrack) {
+                proposalsTrack.style.setProperty('--tx', (-p * proposalsMaxTx).toFixed(1) + 'px');
+              } else if (i === 11 && recogniseSteps.length) {
+                const activeCount = Math.floor(p * 5.2);
+                for (let s = 0; s < recogniseSteps.length; s++) {
+                  recogniseSteps[s].classList.toggle('active', s <= activeCount);
+                }
+              }
+            }
+
+            if (i === 1) {
+              const skew = Math.max(-10, Math.min(10, scrollVel * 0.0045));
+              sc.el.style.setProperty('--skew', skew.toFixed(2) + 'deg');
+            }
+          }
+        }
+
+        currentP = scenes[currentIdx].lastP >= 0 ? scenes[currentIdx].lastP : 0;
+
+        // Reveal flow sections on enter
+        for (let i = 0; i < revealEls.length; i++) {
+          const el = revealEls[i];
+          if (!el.classList.contains('in') && sy + winH * 0.88 > el.offsetTop) {
+            el.classList.add('in');
+          }
+        }
+
+        // Scene transition triggers (chapter dots, WebGL morph, speech bubble)
+        if (currentIdx !== activeSceneIdx) {
+          activeSceneIdx = currentIdx;
+          const sc = scenes[currentIdx];
+          chapterButtons.forEach((b, idx) => b.classList.toggle('active', idx === currentIdx));
+          if (glState) {
+            morphToShape(sc.shape);
+            glState.targetTint = sc.tint;
+            glState.targetOx = isMobile ? 0 : sc.ox;
+          }
+          showSpeech(SCENE_SPEECH[currentIdx]);
+        }
+
+        // 4. Custom desktop cursor
+        if (isFinePointer && !prefersReduced && pointer.active) {
+          pointer.rx += (pointer.x - pointer.rx) * Math.min(1, dt * 14);
+          pointer.ry += (pointer.y - pointer.ry) * Math.min(1, dt * 14);
+          cursorRing.style.transform = `translate3d(${pointer.rx.toFixed(1)}px, ${pointer.ry.toFixed(1)}px, 0)`;
+          cursorDot.style.transform = `translate3d(${pointer.x.toFixed(1)}px, ${pointer.y.toFixed(1)}px, 0)`;
+        }
+
+        // 5. Render WebGL 3D particles
+        if (gl && glState) {
+          const st = glState;
+          if (st.morphU < 1.2) st.morphU = Math.min(1.2, st.morphU + dt * 0.75);
+          if (st.shockTime < 2.0) st.shockTime += dt;
+
+          const velBoost = Math.min(2.4, Math.abs(scrollVel) * 0.0008);
+          st.rotY += dt * (0.16 + velBoost);
+          const targetRotX = pointer.ny * 0.28;
+          st.rotX += (targetRotX - st.rotX) * Math.min(1, dt * 4);
+
+          for (let k = 0; k < 3; k++) {
+            st.tint[k] += (st.targetTint[k] - st.tint[k]) * Math.min(1, dt * 3.5);
+          }
+          st.ox += (st.targetOx - st.ox) * Math.min(1, dt * 3.5);
+
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.uniform1f(st.locs.u, st.morphU);
+          gl.uniform1f(st.locs.uTime, t);
+          gl.uniform1f(st.locs.uRotY, st.rotY + pointer.nx * 0.32);
+          gl.uniform1f(st.locs.uRotX, st.rotX);
+          gl.uniform1f(st.locs.uExpand, Math.min(0.28, Math.abs(scrollVel) * 0.00012));
+          gl.uniform1f(st.locs.uOx, st.ox);
+          gl.uniform1f(st.locs.uAspect, winW / Math.max(1, winH));
+          gl.uniform2f(st.locs.uMouse, pointer.nx, pointer.ny);
+          gl.uniform2f(st.locs.uShockPos, st.shockPos[0], st.shockPos[1]);
+          gl.uniform1f(st.locs.uShockTime, st.shockTime);
+          gl.uniform1f(st.locs.uDpr, st.dpr);
+          gl.uniform3f(st.locs.uTint, st.tint[0], st.tint[1], st.tint[2]);
+          gl.drawArrays(gl.POINTS, 0, st.count);
+        }
+
+        // 6. Render 2D stick-figure characters
+        updateAndDrawCharacters(dt, t, activeSceneIdx, currentP);
+
+        rafId = requestAnimationFrame(tick);
+      }
+
+      // Pause rAF loop automatically when tab is hidden
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !rafId) {
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(tick);
+        }
+      });
+
+      /* ========================================================================
+         11. BOOTSTRAP
+         ======================================================================== */
+      initWebGL();
+      handleResize();
+      window.addEventListener('resize', handleResize);
+      window.addEventListener('load', handleResize);
+      rafId = requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
